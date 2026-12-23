@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Новогоднее Колесо Фортуны</title>
+    <title>Новогодние Мини-Игры</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
@@ -12,6 +12,7 @@
             width: 100%; min-height: 100%;
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
             color: #fff; user-select: none; overflow-x: hidden;
+            background: #04122e;
         }
         body {
             background:
@@ -20,7 +21,7 @@
                 radial-gradient(circle at 50% 100%, rgba(255, 200, 60, 0.15), transparent 55%),
                 linear-gradient(160deg, #04122e 0%, #062447 40%, #04122e 100%);
             background-attachment: fixed;
-            padding: 12px 12px 24px;
+            padding: 12px 12px 88px;
             display: flex; flex-direction: column; align-items: center;
             gap: 12px; position: relative;
         }
@@ -76,7 +77,6 @@
             animation: lowBalanceBlink 1.2s ease-in-out infinite;
         }
         @keyframes lowBalanceBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-
         .header-right { display: flex; align-items: center; gap: 10px; }
         .sound-btn {
             width: 34px; height: 34px; border-radius: 50%;
@@ -90,6 +90,45 @@
         .sound-btn:active { transform: scale(0.92); }
         .sound-btn.muted { color: #7d8da0; border-color: rgba(255, 255, 255, 0.15); }
 
+        /* Нижний Tab Bar */
+        .tabbar {
+            position: fixed; left: 0; right: 0; bottom: 0;
+            z-index: 50;
+            display: flex;
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+            gap: 8px;
+            background: rgba(4, 18, 46, 0.92);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(0, 229, 255, 0.28);
+            box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.5);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #8fd8ff;
+            font-size: 13px; font-weight: 800;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: transform 0.1s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            min-height: 46px;
+        }
+        .tab-btn:active { transform: scale(0.96); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(177, 75, 255, 0.22));
+            color: #fff;
+            border-color: rgba(0, 229, 255, 0.65);
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.4), inset 0 0 14px rgba(0, 229, 255, 0.12);
+        }
+        .tab-btn .lock-icon { font-size: 12px; opacity: 0.9; }
+
+        .tab-section { display: none; flex-direction: column; gap: 12px; }
+        .tab-section.active { display: flex; }
+
+        /* ============== КОЛЕСО ============== */
         .level-card {
             padding: 12px 14px; border-radius: 16px;
             background: rgba(255, 255, 255, 0.05);
@@ -124,7 +163,6 @@
             border-color: rgba(255, 215, 106, 0.9);
             box-shadow: 0 0 34px rgba(255, 215, 106, 0.65), inset 0 0 26px rgba(255, 215, 106, 0.12);
         }
-
         .boost-banner {
             display: none; width: 100%; text-align: center;
             padding: 10px 12px; border-radius: 14px;
@@ -139,7 +177,6 @@
             0%, 100% { transform: scale(1); filter: brightness(1); }
             50%      { transform: scale(1.02); filter: brightness(1.15); }
         }
-
         .toast {
             display: none; width: 100%; text-align: center;
             padding: 9px 12px; border-radius: 12px;
@@ -173,7 +210,6 @@
             background: conic-gradient(from 0deg, #fff2a8, #ffd76a, #ffa600, #ffd76a, #fff2a8);
             opacity: 1;
         }
-
         canvas#wheel {
             position: relative; width: 100%; height: 100%; border-radius: 50%;
             transition: transform 6s cubic-bezier(0.17, 0.67, 0.12, 0.99);
@@ -191,7 +227,6 @@
                 0 0 70px rgba(255, 160, 0, 0.7),
                 inset 0 0 40px rgba(0, 0, 0, 0.55);
         }
-
         .pointer-wrap {
             position: absolute; top: -4px; left: 50%;
             transform: translateX(-50%);
@@ -221,7 +256,6 @@
             background: radial-gradient(circle, #fff, #ffd76a 70%);
             box-shadow: 0 0 12px #ffd76a;
         }
-
         .spin-btn {
             width: 100%; padding: 15px; border: none; border-radius: 16px;
             cursor: pointer; font-size: 17px; font-weight: 800; letter-spacing: 0.5px;
@@ -241,7 +275,6 @@
             0%, 100% { box-shadow: 0 0 20px rgba(255,184,0,0.85), 0 0 40px rgba(255,94,0,0.55), inset 0 -4px 10px rgba(0,0,0,0.3), inset 0 4px 10px rgba(255,255,255,0.5); }
             50%      { box-shadow: 0 0 30px rgba(255,184,0,1), 0 0 65px rgba(255,94,0,0.85), inset 0 -4px 10px rgba(0,0,0,0.3), inset 0 4px 10px rgba(255,255,255,0.5); }
         }
-
         .result {
             min-height: 26px; text-align: center;
             font-size: 15px; font-weight: 700;
@@ -368,6 +401,315 @@
             font-size: 11px; color: #8fd8ff; text-align: center;
             padding: 8px; line-height: 1.4; opacity: 0.85;
         }
+
+        /* ============== САПЁРЫ — БЛОКИРОВКА ============== */
+        .lock-screen {
+            padding: 24px 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 215, 106, 0.35);
+            box-shadow: 0 0 30px rgba(255, 215, 106, 0.2);
+            text-align: center;
+        }
+        .lock-icon-big {
+            font-size: 56px;
+            filter: drop-shadow(0 0 18px rgba(255, 215, 106, 0.8));
+            margin-bottom: 12px;
+        }
+        .lock-title {
+            font-size: 20px; font-weight: 800;
+            background: linear-gradient(90deg, #ffd76a, #ffa600);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .lock-desc { font-size: 13px; color: #a9d8ff; margin-bottom: 18px; line-height: 1.4; }
+        .lock-req { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .req-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .req-row.done {
+            background: rgba(125, 255, 138, 0.1);
+            border-color: rgba(125, 255, 138, 0.45);
+        }
+        .req-row .req-icon { font-size: 20px; flex-shrink: 0; }
+        .req-row .req-text { flex: 1; text-align: left; font-size: 13px; font-weight: 700; color: #e8f6ff; }
+        .req-row .req-status { font-size: 12px; font-weight: 800; color: #ff6b8b; flex-shrink: 0; }
+        .req-row.done .req-status { color: #7dff8a; }
+        .req-bar {
+            width: 100%; height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden; margin-top: 6px;
+        }
+        .req-bar-fill {
+            height: 100%; width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #00e5ff, #b14bff);
+            transition: width 0.4s ease;
+        }
+        .req-row.done .req-bar-fill { background: linear-gradient(90deg, #7dff8a, #00ffc3); }
+        .back-to-wheel-btn {
+            padding: 12px 24px;
+            border: none; border-radius: 14px;
+            font-size: 14px; font-weight: 800;
+            cursor: pointer;
+            color: #2a1000;
+            background: linear-gradient(135deg, #ffd76a, #ffa600);
+            box-shadow: 0 0 18px rgba(255, 215, 106, 0.7);
+            transition: transform 0.1s ease;
+        }
+        .back-to-wheel-btn:active { transform: scale(0.96); }
+
+        /* ============== САПЁРЫ — ИГРА ============== */
+        .mines-card {
+            padding: 14px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 229, 255, 0.22);
+            box-shadow: 0 0 26px rgba(0, 229, 255, 0.14);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .mines-title {
+            text-align: center;
+            font-size: 16px; font-weight: 800;
+            color: #00e5ff;
+            text-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+        }
+        .difficulty-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .diff-btn {
+            padding: 8px 4px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #a9d8ff;
+            font-size: 11px; font-weight: 800;
+            cursor: pointer;
+            text-align: center;
+            line-height: 1.2;
+            transition: transform 0.1s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .diff-btn .sub { display: block; font-size: 9px; opacity: 0.7; margin-top: 2px; }
+        .diff-btn:active { transform: scale(0.95); }
+        .diff-btn.active {
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), rgba(177, 75, 255, 0.3));
+            color: #fff;
+            border-color: rgba(0, 229, 255, 0.7);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+        }
+        .diff-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .mines-bet-row {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 215, 106, 0.3);
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+        .mines-bet-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffd76a;
+            font-size: 18px; font-weight: 800;
+            text-align: center;
+            min-width: 0;
+        }
+        .mines-bet-suffix { font-size: 12px; color: #8fd8ff; font-weight: 700; }
+        .mines-quick-bets {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+        .quick-bet-btn {
+            padding: 8px 2px;
+            border: 1px solid rgba(255, 215, 106, 0.35);
+            border-radius: 10px;
+            background: rgba(255, 215, 106, 0.08);
+            color: #ffd76a;
+            font-size: 11px; font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s ease;
+        }
+        .quick-bet-btn:active { transform: scale(0.94); }
+        .quick-bet-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .mines-mod-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .mod-btn {
+            padding: 9px 4px;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            border-radius: 10px;
+            background: rgba(0, 229, 255, 0.08);
+            color: #aef2ff;
+            font-size: 12px; font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s ease;
+        }
+        .mod-btn:active { transform: scale(0.95); }
+        .mod-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .mult-strip {
+            display: flex; gap: 6px;
+            overflow-x: auto;
+            padding: 6px 2px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .mult-strip::-webkit-scrollbar { display: none; }
+        .mult-chip {
+            flex-shrink: 0;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px; font-weight: 800;
+            background: rgba(255, 255, 255, 0.05);
+            color: #8fd8ff;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+        .mult-chip.current {
+            background: linear-gradient(135deg, #00ffc3, #00e5ff);
+            color: #002233;
+            border-color: #00e5ff;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.7);
+            transform: scale(1.06);
+        }
+        .mult-chip.passed {
+            background: rgba(125, 255, 138, 0.15);
+            color: #7dff8a;
+            border-color: rgba(125, 255, 138, 0.4);
+        }
+
+        .mines-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .mine-cell {
+            border: 2px solid rgba(0, 229, 255, 0.25);
+            border-radius: 12px;
+            background: linear-gradient(145deg, #0a2540, #051428);
+            color: #8fd8ff;
+            font-size: clamp(14px, 4vw, 22px);
+            font-weight: 800;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .mine-cell::before {
+            content: '❄';
+            opacity: 0.15;
+            font-size: 1.4em;
+            position: absolute;
+        }
+        .mine-cell:active { transform: scale(0.94); }
+        .mine-cell.opened-safe {
+            background: linear-gradient(145deg, #00ffc3, #00a88f);
+            border-color: #7dff8a;
+            box-shadow: 0 0 16px rgba(125, 255, 138, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.35);
+            color: #003322;
+            cursor: default;
+        }
+        .mine-cell.opened-safe::before { content: '💎'; opacity: 1; font-size: 1.3em; }
+        .mine-cell.opened-bomb {
+            background: radial-gradient(circle, #ff6b8b, #c70039);
+            border-color: #ff6b8b;
+            box-shadow: 0 0 22px rgba(255, 107, 139, 0.9);
+            color: #fff;
+            cursor: default;
+            animation: bombShake 0.4s ease;
+        }
+        .mine-cell.opened-bomb::before { content: '💥'; opacity: 1; font-size: 1.3em; }
+        @keyframes bombShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-2px, 2px); }
+            50% { transform: translate(2px, -2px); }
+            75% { transform: translate(-2px, -2px); }
+        }
+        .mine-cell.revealed-bomb {
+            background: rgba(199, 0, 57, 0.35);
+            border-color: rgba(255, 107, 139, 0.5);
+            color: #ff9db1;
+        }
+        .mine-cell.revealed-bomb::before { content: '💣'; opacity: 0.7; font-size: 1.3em; }
+        .mine-cell.revealed-safe {
+            background: rgba(125, 255, 138, 0.08);
+            border-color: rgba(125, 255, 138, 0.3);
+            color: rgba(125, 255, 138, 0.5);
+        }
+        .mine-cell.revealed-safe::before { content: '·'; opacity: 0.6; }
+        .mine-cell:disabled { cursor: default; }
+
+        .mines-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .mines-btn {
+            padding: 13px 8px;
+            border: none; border-radius: 14px;
+            font-size: 14px; font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.2s ease;
+        }
+        .mines-btn:active { transform: scale(0.96); }
+        .mines-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.5); }
+        .mines-btn.primary {
+            background: radial-gradient(circle at 30% 30%, #fff2a8, #ffb800 45%, #ff5e00 100%);
+            color: #2a1000;
+            box-shadow: 0 0 18px rgba(255, 184, 0, 0.8);
+        }
+        .mines-btn.random {
+            background: linear-gradient(135deg, #b14bff, #ff2bd6);
+            color: #fff;
+            box-shadow: 0 0 18px rgba(177, 75, 255, 0.7);
+        }
+        .mines-btn.cashout {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #00ffc3, #00e5ff);
+            color: #002233;
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.8);
+            font-size: 16px;
+            padding: 15px;
+            display: none;
+        }
+        .mines-btn.cashout.show { display: block; }
+        .mines-info {
+            display: flex; justify-content: space-between;
+            font-size: 12px; color: #8fd8ff;
+            padding: 0 2px;
+        }
+        .mines-info .pot {
+            color: #7dff8a; font-weight: 800;
+            text-shadow: 0 0 8px rgba(125, 255, 138, 0.6);
+        }
+        .mines-result {
+            text-align: center;
+            font-size: 14px; font-weight: 700;
+            min-height: 20px;
+            color: #00e5ff;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+        }
+        .mines-result.win { color: #7dff8a; text-shadow: 0 0 10px rgba(125, 255, 138, 0.8); }
+        .mines-result.lose { color: #ff6b8b; text-shadow: 0 0 10px rgba(255, 107, 139, 0.8); }
     </style>
 </head>
 <body>
@@ -401,73 +743,178 @@
             </div>
         </div>
 
-        <div class="level-card">
-            <div class="level-row">
-                <span class="lvl-name" id="lvlName">Уровень 1</span>
-                <span class="lvl-title" id="lvlTitle">Ледяной</span>
-            </div>
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <div class="level-sub">
-                <span id="progressLabel">До прокачки колеса: 0 / 10 круток</span>
-                <span class="luck" id="luckLabel">Шанс удачи: +0%</span>
-            </div>
-        </div>
+        <!-- ============ ВКЛАДКА 1: КОЛЕСО ============ -->
+        <div class="tab-section active" id="tab-wheel">
 
-        <div class="wheel-card" id="wheelCard">
-            <div class="boost-banner" id="boostBanner">
-                ⚡ Счастливый прокрут! Один золотой сектор ×2!
-            </div>
-            <div class="toast" id="toast"></div>
-
-            <div class="wheel-wrap lvl-1" id="wheelWrap">
-                <div class="wheel-glow"></div>
-                <div class="pointer-wrap" id="pointerWrap">
-                    <div class="pointer"></div>
+            <div class="level-card">
+                <div class="level-row">
+                    <span class="lvl-name" id="lvlName">Уровень 1</span>
+                    <span class="lvl-title" id="lvlTitle">Ледяной</span>
                 </div>
-                <canvas id="wheel" width="600" height="600"></canvas>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="level-sub">
+                    <span id="progressLabel">До прокачки колеса: 0 / 10 круток</span>
+                    <span class="luck" id="luckLabel">Шанс удачи: +0%</span>
+                </div>
             </div>
 
-            <div class="result" id="result"></div>
+            <div class="wheel-card" id="wheelCard">
+                <div class="boost-banner" id="boostBanner">
+                    ⚡ Счастливый прокрут! Один золотой сектор ×2!
+                </div>
+                <div class="toast" id="toast"></div>
 
-            <button class="spin-btn" id="spinBtn">🎰 КРУТИТЬ КОЛЕСО</button>
-        </div>
+                <div class="wheel-wrap lvl-1" id="wheelWrap">
+                    <div class="wheel-glow"></div>
+                    <div class="pointer-wrap" id="pointerWrap">
+                        <div class="pointer"></div>
+                    </div>
+                    <canvas id="wheel" width="600" height="600"></canvas>
+                </div>
 
-        <div class="bets-card">
-            <div class="bets-title">Ваша ставка</div>
-            <div class="bets-grid" id="betsGrid">
-                <button class="bet-btn" data-bet="50">50</button>
-                <button class="bet-btn" data-bet="100">100</button>
-                <button class="bet-btn" data-bet="500">500</button>
-                <button class="bet-btn" data-bet="1000">1 000</button>
-                <button class="bet-btn" data-bet="5000">5 000</button>
-                <button class="bet-btn" data-bet="10000">10 000</button>
+                <div class="result" id="result"></div>
+
+                <button class="spin-btn" id="spinBtn">🎰 КРУТИТЬ КОЛЕСО</button>
             </div>
-        </div>
 
-        <div class="bonus-row">
-            <button class="bonus-btn daily" id="dailyBtn">
-                <span>🎁 Ежедневный подарок</span>
-                <span class="small" id="dailySub">+500 монет</span>
-            </button>
-            <button class="bonus-btn topup locked" id="topupBtn" disabled>
-                <span>💰 Пополнить баланс</span>
-                <span class="small" id="topupSub">доступно при балансе &lt; 50</span>
-            </button>
-        </div>
-
-        <div class="leaders-card">
-            <div class="leaders-title" id="leadersTitle">
-                <span>🏆 Топ игроков</span>
-                <span class="online-dot"></span>
+            <div class="bets-card">
+                <div class="bets-title">Ваша ставка</div>
+                <div class="bets-grid" id="betsGrid">
+                    <button class="bet-btn" data-bet="50">50</button>
+                    <button class="bet-btn" data-bet="100">100</button>
+                    <button class="bet-btn" data-bet="500">500</button>
+                    <button class="bet-btn" data-bet="1000">1 000</button>
+                    <button class="bet-btn" data-bet="5000">5 000</button>
+                    <button class="bet-btn" data-bet="10000">10 000</button>
+                </div>
             </div>
-            <div id="leadersList"></div>
-            <div class="leaders-hint" id="leadersHint" style="display:none;">
-                Подключите онлайн-базу для мирового рейтинга
+
+            <div class="bonus-row">
+                <button class="bonus-btn daily" id="dailyBtn">
+                    <span>🎁 Ежедневный подарок</span>
+                    <span class="small" id="dailySub">+500 монет</span>
+                </button>
+                <button class="bonus-btn topup locked" id="topupBtn" disabled>
+                    <span>💰 Пополнить баланс</span>
+                    <span class="small" id="topupSub">доступно при балансе &lt; 50</span>
+                </button>
             </div>
+
+            <div class="leaders-card">
+                <div class="leaders-title" id="leadersTitle">
+                    <span>🏆 Топ игроков</span>
+                    <span class="online-dot"></span>
+                </div>
+                <div id="leadersList"></div>
+                <div class="leaders-hint" id="leadersHint" style="display:none;">
+                    Подключите онлайн-базу для мирового рейтинга
+                </div>
+            </div>
+
         </div>
 
+        <!-- ============ ВКЛАДКА 2: САПЁРЫ ============ -->
+        <div class="tab-section" id="tab-mines">
+
+            <div class="lock-screen" id="lockScreen">
+                <div class="lock-icon-big">🔒</div>
+                <div class="lock-title">Сапёры закрыты</div>
+                <div class="lock-desc">
+                    Для доступа к игре «Сапёры» нужно выполнить два условия:
+                </div>
+                <div class="lock-req">
+                    <div class="req-row" id="reqLevel">
+                        <span class="req-icon">🎡</span>
+                        <div class="req-text">
+                            <div>Уровень игрока: <span id="reqLevelText">1 / 2</span></div>
+                            <div class="req-bar"><div class="req-bar-fill" id="reqLevelBar"></div></div>
+                        </div>
+                        <span class="req-status" id="reqLevelStatus">❌</span>
+                    </div>
+                    <div class="req-row" id="reqBalance">
+                        <span class="req-icon">💰</span>
+                        <div class="req-text">
+                            <div>Баланс: <span id="reqBalanceText">1 000 / 100 000</span></div>
+                            <div class="req-bar"><div class="req-bar-fill" id="reqBalanceBar"></div></div>
+                        </div>
+                        <span class="req-status" id="reqBalanceStatus">❌</span>
+                    </div>
+                </div>
+                <button class="back-to-wheel-btn" id="backToWheelBtn">🎡 Вернуться к Колесу</button>
+            </div>
+
+            <div class="mines-card" id="minesGame" style="display:none;">
+
+                <div class="mines-title">💣 Сапёры</div>
+
+                <div class="difficulty-grid" id="difficultyGrid">
+                    <button class="diff-btn active" data-bombs="3">
+                        🟢 Лёгкий<span class="sub">3 бомбы</span>
+                    </button>
+                    <button class="diff-btn" data-bombs="5">
+                        🟡 Средний<span class="sub">5 бомб</span>
+                    </button>
+                    <button class="diff-btn" data-bombs="10">
+                        🟠 Хардкор<span class="sub">10 бомб</span>
+                    </button>
+                    <button class="diff-btn" data-bombs="15">
+                        🔴 Экстрим<span class="sub">15 бомб</span>
+                    </button>
+                </div>
+
+                <div class="mines-bet-row">
+                    <input type="number" class="mines-bet-input" id="minesBetInput" value="500" min="500" max="10000" step="100" />
+                    <span class="mines-bet-suffix">монет</span>
+                </div>
+
+                <div class="mines-quick-bets" id="quickBets">
+                    <button class="quick-bet-btn" data-bet="500">500</button>
+                    <button class="quick-bet-btn" data-bet="1000">1К</button>
+                    <button class="quick-bet-btn" data-bet="2500">2.5К</button>
+                    <button class="quick-bet-btn" data-bet="5000">5К</button>
+                    <button class="quick-bet-btn" data-bet="10000">10К</button>
+                </div>
+
+                <div class="mines-mod-row">
+                    <button class="mod-btn" id="modX2">×2</button>
+                    <button class="mod-btn" id="modHalf">½</button>
+                    <button class="mod-btn" id="modMax">MAX</button>
+                </div>
+
+                <div class="mult-strip" id="multStrip"></div>
+
+                <div class="mines-board" id="minesBoard"></div>
+
+                <div class="mines-info">
+                    <span>Открыто: <span id="openedCount">0</span></span>
+                    <span>Потенциал: <span class="pot" id="potentialPot">0</span> 🪙</span>
+                </div>
+
+                <div class="mines-result" id="minesResult"></div>
+
+                <div class="mines-controls">
+                    <button class="mines-btn primary" id="minesPlayBtn">🎮 Играть</button>
+                    <button class="mines-btn random" id="minesRandomBtn" disabled>🎲 Случайная клетка</button>
+                    <button class="mines-btn cashout" id="minesCashoutBtn">💰 Забрать 0 монет</button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Нижний Tab Bar -->
+    <div class="tabbar">
+        <button class="tab-btn active" id="tabBtnWheel">
+            <span>🎡 Колесо</span>
+        </button>
+        <button class="tab-btn" id="tabBtnMines">
+            <span>💣 Сапёры</span>
+            <span class="lock-icon" id="minesLockIcon">🔒</span>
+        </button>
     </div>
 
     <script>
@@ -475,11 +922,9 @@
         "use strict";
 
         // ============================================================
-        //  FIREBASE — РЕАЛЬНЫЙ ОНЛАЙН-ТОП
+        //  FIREBASE
         // ============================================================
-        // Если оставить пустым — игра работает офлайн (только вы).
-        // Если вставить URL (без слэша на конце) — рейтинг тянется из Firebase.
-        const FIREBASE_DB_URL = ""; // Сюда можно вставить ссылку на бесплатную базу Firebase
+        const FIREBASE_DB_URL = "";
 
         // ============================================================
         //  TELEGRAM WEB APP
@@ -501,7 +946,10 @@
         // ============================================================
         //  КОНФИГУРАЦИЯ
         // ============================================================
+        // ВАЖНО: старые ключи колеса оставлены БЕЗ ИЗМЕНЕНИЙ,
+        // чтобы у игроков не обнулился накопленный баланс/уровень.
         const STORAGE = {
+            // === СТАРЫЕ КЛЮЧИ КОЛЕСА (НЕ МЕНЯТЬ!) ===
             balance:  "ny_wheel_balance",
             spins:    "ny_wheel_spins",
             bet:      "ny_wheel_bet",
@@ -511,48 +959,44 @@
             streak:   "ny_wheel_streak",
             sound:    "ny_wheel_sound",
             userId:   "ny_wheel_user_id",
+            // === НОВЫЕ КЛЮЧИ САПЁРОВ (отдельные, старые не трогают) ===
+            minesUnlocked: "ny_mines_unlocked",
+            minesBet:      "ny_mines_bet",
+            minesDiff:     "ny_mines_diff",
         };
 
         const START_BALANCE = 1000;
         const DAILY_REWARD = 500;
         const DAILY_COOLDOWN = 24 * 60 * 60 * 1000;
-
         const MIN_BET = 50;
         const TOPUP_THRESHOLD = 50;
         const TOPUP_AMOUNT = 200;
-
         const BOOST_INTERVAL_MIN = 5;
         const BOOST_INTERVAL_MAX = 6;
-
-        // Обновление колеса — ровно раз в 2 спина
         const REFRESH_EVERY_N_SPINS = 2;
-
-        // Минимум нулей на колесе
         const MIN_ZEROS = 2;
 
-        // === 9 секторов, три нуля ===
+        const MINES_REQUIRED_LEVEL = 2;
+        const MINES_REQUIRED_BALANCE = 100000;
+        const MINES_BET_MIN = 500;
+        const MINES_BET_MAX = 10000;
+
         const SECTOR_COUNT = 9;
         const SECTOR_ANGLE = (Math.PI * 2) / SECTOR_COUNT;
         const DEFAULT_LAYOUT_MULTS = [2, 0, 3, 0, 1.5, 5, 0, 10, 2];
-
         const LEVEL_PALETTES = [
             { name: "Ледяной",     cls: "lvl-1" },
             { name: "Золотой",     cls: "lvl-2" },
             { name: "Неоновый",    cls: "lvl-3" },
             { name: "Королевский", cls: "lvl-4" },
         ];
-
-        // Прогрессивные уровни: 10, 15, 20, ...
         function requiredSpinsForLevel(level) {
             return 10 + (level - 1) * 5;
         }
-
-        // === ШАНС УДАЧИ: +2% ЗА УРОВЕНЬ (было +5%) ===
         function luckForLevel(level) {
             const bonus = Math.max(0, (level - 1) * 2);
             return Math.min(50, bonus);
         }
-
         function sectorFromMult(mult) {
             switch (mult) {
                 case 0:   return { label: "0",   mult: 0,   color: "#1b2a4a", text: "#7aa5c7", big: false };
@@ -597,30 +1041,22 @@
                 .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }
-
-        // === ГАРАНТИРОВАННЫЕ НУЛИ ===
-        // Проверяет, что в раскладке минимум minZeros нулей.
-        // Если нет — превращает самые маленькие ненулевые сектора (1.5, потом 2) в нули.
         function enforceMinimumZeros(mults, minZeros) {
             const result = mults.slice();
             let zeros = result.filter(function (m) { return m === 0; }).length;
             if (zeros >= minZeros) return result;
-            // Кандидаты на превращение в ноль — сначала 1.5, потом 2, потом 3
             const convertOrder = [1.5, 2, 3, 5, 10];
             for (let c = 0; c < convertOrder.length && zeros < minZeros; c++) {
                 const val = convertOrder[c];
                 for (let i = 0; i < result.length && zeros < minZeros; i++) {
-                    if (result[i] === val) {
-                        result[i] = 0;
-                        zeros++;
-                    }
+                    if (result[i] === val) { result[i] = 0; zeros++; }
                 }
             }
             return result;
         }
 
         // ============================================================
-        //  СОСТОЯНИЕ
+        //  СОСТОЯНИЕ (общее — старые ключи!)
         // ============================================================
         const VALID_MULTS = [0, 1.5, 2, 3, 5, 10];
         let layoutMults = safeGet(STORAGE.layout, null);
@@ -631,16 +1067,20 @@
             return VALID_MULTS.indexOf(m) >= 0 ? m : 0;
         });
         if (layoutMults.length !== SECTOR_COUNT) layoutMults = DEFAULT_LAYOUT_MULTS.slice();
-        // Гарантируем минимум нулей при загрузке
         layoutMults = enforceMinimumZeros(layoutMults, MIN_ZEROS);
 
         let state = {
+            // Из старых ключей — читаем как раньше
             balance:  safeGet(STORAGE.balance, START_BALANCE),
             spins:    safeGet(STORAGE.spins, 0),
             bet:      safeGet(STORAGE.bet, 50),
             lastDaily: safeGet(STORAGE.daily, 0),
             nextBoostIn: safeGet(STORAGE.nextBoost, null),
             streak:   safeGet(STORAGE.streak, 0),
+            // Новые — из новых ключей
+            minesUnlocked: safeGet(STORAGE.minesUnlocked, false),
+            minesBet: safeGet(STORAGE.minesBet, 500),
+            minesDiff: safeGet(STORAGE.minesDiff, 3),
         };
         if (typeof state.balance !== "number" || state.balance < 0) state.balance = START_BALANCE;
         if (typeof state.spins !== "number" || state.spins < 0) state.spins = 0;
@@ -649,47 +1089,38 @@
             state.nextBoostIn = randBoostInterval();
         }
         if (typeof state.streak !== "number" || state.streak < 0) state.streak = 0;
+        if (typeof state.minesUnlocked !== "boolean") state.minesUnlocked = false;
 
-        // Валидация ставки
         const ALLOWED_BETS = [50, 100, 500, 1000, 5000, 10000];
         if (ALLOWED_BETS.indexOf(state.bet) === -1) state.bet = 50;
 
-        // Звук вкл/выкл
         let soundEnabled = safeGet(STORAGE.sound, true);
         if (typeof soundEnabled !== "boolean") soundEnabled = true;
 
-        // Уникальный ID пользователя (для Firebase)
         let userId = safeGet(STORAGE.userId, null);
         if (!userId) {
             userId = "guest_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
             safeSet(STORAGE.userId, userId);
         }
 
-        // Счётчик обновлений колеса
         let spinsSinceRefresh = 0;
-
         let isSpinning = false;
         let currentRotation = 0;
         let boostActiveThisSpin = false;
         let boostSectorIndex = -1;
 
-        // Физика стрелки
         const POINTER_MAX_ANGLE = 18 * Math.PI / 180;
         let pointerAngle = 0;
         let pointerVelocity = 0;
 
-        // Игрок
         let playerName = "Гость";
         let playerAvatarLetter = "Г";
-        let isTelegramUser = false;
         if (initData && initData.user) {
-            isTelegramUser = true;
             playerName = initData.user.first_name || initData.user.username || ("Игрок #" + initData.user.id);
             if (initData.user.username && initData.user.username.length <= 12) {
                 playerName = initData.user.username;
             }
             playerAvatarLetter = playerName.charAt(0).toUpperCase();
-            // Уникальный ID из Telegram
             userId = "tg_" + initData.user.id;
         } else {
             playerName = "Игрок #" + userId.slice(-6);
@@ -703,7 +1134,7 @@
         function initAudio() {
             if (!audioCtx) {
                 try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-                catch (e) { console.warn("Web Audio не поддерживается", e); return; }
+                catch (e) { return; }
             }
             if (audioCtx.state === "suspended") audioCtx.resume();
         }
@@ -786,6 +1217,65 @@
             osc.start(now);
             osc.stop(now + 0.42);
         }
+        function playSafeCell() {
+            if (!soundEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(990, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        }
+        function playExplosion() {
+            if (!soundEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const bufferSize = audioCtx.sampleRate * 0.5;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.3, now);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            noise.connect(noiseGain).connect(audioCtx.destination);
+            noise.start(now);
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(40, now + 0.4);
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.5);
+        }
+        function playUnlock() {
+            if (!soundEnabled || !audioCtx) return;
+            const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+            const now = audioCtx.currentTime;
+            notes.forEach(function (f, i) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(f, now + i * 0.08);
+                gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.08 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.35);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.4);
+            });
+        }
 
         // ============================================================
         //  СНЕЖИНКИ
@@ -794,22 +1284,17 @@
         const snowCtx = snowCanvas.getContext("2d", { alpha: true });
         let snowflakes = [];
         let snowW = 0, snowH = 0;
-
         function resizeSnow() {
-            snowW = window.innerWidth;
-            snowH = window.innerHeight;
-            snowCanvas.width = snowW;
-            snowCanvas.height = snowH;
+            snowW = window.innerWidth; snowH = window.innerHeight;
+            snowCanvas.width = snowW; snowCanvas.height = snowH;
         }
         window.addEventListener("resize", resizeSnow);
-
         function createSnowflakes() {
             snowflakes = [];
             const count = Math.min(40, Math.floor(snowW / 14));
             for (let i = 0; i < count; i++) {
                 snowflakes.push({
-                    x: Math.random() * snowW,
-                    y: Math.random() * snowH,
+                    x: Math.random() * snowW, y: Math.random() * snowH,
                     r: 1 + Math.random() * 2,
                     speedY: 0.3 + Math.random() * 0.7,
                     speedX: (Math.random() - 0.5) * 0.5,
@@ -818,14 +1303,12 @@
                 });
             }
         }
-
         let lastSnowTime = 0;
         function snowLoop(now) {
             if (!lastSnowTime) lastSnowTime = now;
             const dt = Math.min(50, now - lastSnowTime);
             lastSnowTime = now;
             const speedFactor = dt / 16.67;
-
             snowCtx.clearRect(0, 0, snowW, snowH);
             for (let i = 0; i < snowflakes.length; i++) {
                 const f = snowflakes[i];
@@ -835,7 +1318,6 @@
                 if (f.y > snowH + 5) { f.y = -5; f.x = Math.random() * snowW; }
                 if (f.x < -5) f.x = snowW + 5;
                 if (f.x > snowW + 5) f.x = -5;
-
                 snowCtx.beginPath();
                 snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
                 snowCtx.fillStyle = "rgba(220, 240, 255, " + f.opacity + ")";
@@ -843,13 +1325,10 @@
             }
             requestAnimationFrame(snowLoop);
         }
-
-        resizeSnow();
-        createSnowflakes();
-        requestAnimationFrame(snowLoop);
+        resizeSnow(); createSnowflakes(); requestAnimationFrame(snowLoop);
 
         // ============================================================
-        //  УРОВНИ
+        //  УРОВНИ (ОБЩИЕ)
         // ============================================================
         function computeLevelProgress(totalSpins) {
             let level = 1;
@@ -866,11 +1345,10 @@
         }
         function getCurrentLevelInfo() { return computeLevelProgress(state.spins); }
         function getPalette(level) { return LEVEL_PALETTES[(level - 1) % LEVEL_PALETTES.length]; }
-
         function currentSectors() { return layoutMults.map(sectorFromMult); }
 
         // ============================================================
-        //  КОЛЕСО
+        //  КОЛЕСО — ОТРИСОВКА
         // ============================================================
         const canvas = document.getElementById("wheel");
         const ctx = canvas.getContext("2d", { alpha: true });
@@ -879,7 +1357,6 @@
         const boostBanner = document.getElementById("boostBanner");
         const pointerWrap = document.getElementById("pointerWrap");
         const toastEl = document.getElementById("toast");
-
         let wheelDirty = true;
 
         function shadeColor(hex, percent) {
@@ -898,34 +1375,26 @@
             if (mult === 0) return "0";
             return "x" + (Number.isInteger(mult) ? mult : mult.toFixed(1));
         }
-
         function drawWheel() {
             const sectors = currentSectors();
             const size = canvas.width;
-            const cx = size / 2;
-            const cy = size / 2;
+            const cx = size / 2, cy = size / 2;
             const radius = size / 2 - 10;
-
             ctx.clearRect(0, 0, size, size);
-
             ctx.beginPath();
             ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
             ctx.fillStyle = "rgba(255,255,255,0.06)";
             ctx.fill();
-
             const isBoost = boostActiveThisSpin;
-
             for (let i = 0; i < SECTOR_COUNT; i++) {
                 const startAngle = i * SECTOR_ANGLE - Math.PI / 2 - SECTOR_ANGLE / 2;
                 const endAngle = startAngle + SECTOR_ANGLE;
                 const sector = sectors[i];
                 const isBoostedSector = isBoost && i === boostSectorIndex;
-
                 ctx.beginPath();
                 ctx.moveTo(cx, cy);
                 ctx.arc(cx, cy, radius, startAngle, endAngle);
                 ctx.closePath();
-
                 const grad = ctx.createRadialGradient(cx, cy, radius * 0.12, cx, cy, radius);
                 if (isBoostedSector) {
                     grad.addColorStop(0, "#fffbe0");
@@ -937,26 +1406,19 @@
                 }
                 ctx.fillStyle = grad;
                 ctx.fill();
-
                 if (isBoostedSector) {
-                    ctx.shadowColor = "#ffd76a";
-                    ctx.shadowBlur = 24;
-                    ctx.strokeStyle = "#fff7c2";
-                    ctx.lineWidth = 3;
-                    ctx.stroke();
+                    ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = 24;
+                    ctx.strokeStyle = "#fff7c2"; ctx.lineWidth = 3; ctx.stroke();
                     ctx.shadowBlur = 0;
                 } else {
                     ctx.strokeStyle = "rgba(255,255,255,0.55)";
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
+                    ctx.lineWidth = 2; ctx.stroke();
                 }
             }
-
             const info = getCurrentLevelInfo();
             const paletteIdx = (info.level - 1) % LEVEL_PALETTES.length;
             const ringColors = ["#4fc3ff", "#ffd76a", "#00e5ff", "#ff2bd6"];
             const ringColor = isBoost ? "#ffd76a" : ringColors[paletteIdx];
-
             ctx.beginPath();
             ctx.arc(cx, cy, radius, 0, Math.PI * 2);
             ctx.strokeStyle = ringColor;
@@ -965,51 +1427,35 @@
             ctx.shadowBlur = isBoost ? 30 : 22;
             ctx.stroke();
             ctx.shadowBlur = 0;
-
             for (let i = 0; i < SECTOR_COUNT; i++) {
                 const midAngle = i * SECTOR_ANGLE - Math.PI / 2;
                 const sector = sectors[i];
                 const isBoostedSector = isBoost && i === boostSectorIndex;
-
-                let label;
-                if (isBoostedSector) {
-                    label = "🔥 " + formatMult(sector.mult * 2);
-                } else {
-                    label = formatMult(sector.mult);
-                }
-
-                let textColor = sector.text;
-                if (isBoostedSector) textColor = "#3a2200";
-
+                let label = isBoostedSector ? "🔥 " + formatMult(sector.mult * 2) : formatMult(sector.mult);
+                let textColor = isBoostedSector ? "#3a2200" : sector.text;
                 ctx.save();
                 ctx.translate(cx, cy);
                 ctx.rotate(midAngle);
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillStyle = textColor;
-                ctx.shadowColor = "rgba(0,0,0,0.5)";
-                ctx.shadowBlur = 5;
+                ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 5;
                 const fontSize = isBoostedSector ? 40 : (sector.big ? 42 : 34);
                 ctx.font = "800 " + fontSize + "px 'Segoe UI', sans-serif";
                 ctx.fillText(label, radius * 0.62, 0);
                 ctx.restore();
             }
-
             wheelDirty = false;
         }
-
-        function drawWheelIfDirty() {
-            if (wheelDirty) drawWheel();
-        }
+        function drawWheelIfDirty() { if (wheelDirty) drawWheel(); }
 
         // ============================================================
-        //  ШАНСЫ
+        //  ШАНСЫ КОЛЕСА
         // ============================================================
         function buildWeights(sectors) {
             const info = getCurrentLevelInfo();
             const luck = luckForLevel(info.level);
             const baseWeights = { 0: 22, 1.5: 18, 2: 24, 3: 16, 5: 12, 10: 8 };
-
             return sectors.map(function (s) {
                 let w = baseWeights[s.mult] || 10;
                 if (s.mult === 0) w = Math.max(6, w - luck);
@@ -1018,7 +1464,6 @@
                 return w;
             });
         }
-
         function pickSectorIndex(sectors) {
             const weights = buildWeights(sectors);
             const total = weights.reduce(function (a, b) { return a + b; }, 0);
@@ -1030,17 +1475,11 @@
             return weights.length - 1;
         }
 
-        // ============================================================
-        //  ОБНОВЛЕНИЕ РАСКЛАДКИ (раз в 2 спина)
-        // ============================================================
         function mutateLayoutAfterSpin() {
-            let next = layoutMults.slice();
-            next = shuffle(next);
-
+            let next = shuffle(layoutMults);
             const mutateChance = 1 / 2.5;
             if (Math.random() < mutateChance) {
-                const zeroIdxs = [];
-                const smallIdx = [];
+                const zeroIdxs = [], smallIdx = [];
                 for (let i = 0; i < next.length; i++) {
                     if (next[i] === 0) zeroIdxs.push(i);
                     else if (next[i] === 2 || next[i] === 3 || next[i] === 1.5) smallIdx.push(i);
@@ -1059,20 +1498,16 @@
                     else if (next[idx] === 2) next[idx] = 1.5;
                 }
             }
-
-            // === ГАРАНТИРУЕМ МИНИМУМ НУЛЕЙ ===
             next = enforceMinimumZeros(next, MIN_ZEROS);
-
             layoutMults = next;
             safeSet(STORAGE.layout, layoutMults);
         }
 
         // ============================================================
-        //  ВРАЩЕНИЕ
+        //  ВРАЩЕНИЕ КОЛЕСА
         // ============================================================
         const resultEl = document.getElementById("result");
         const spinBtn = document.getElementById("spinBtn");
-
         function showResult(text, kind) {
             resultEl.textContent = text;
             resultEl.classList.remove("win", "lose", "show");
@@ -1080,27 +1515,21 @@
             if (kind) resultEl.classList.add(kind);
             resultEl.classList.add("show");
         }
-
         let toastTimer = null;
         function showToast(text, ms) {
             toastEl.textContent = text;
             toastEl.classList.add("show");
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(function () {
-                toastEl.classList.remove("show");
-            }, ms || 2000);
+            toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, ms || 2000);
         }
-
         function setBoostVisual(active) {
             wheelWrap.classList.toggle("boost", active);
             wheelCard.classList.toggle("boost-mode", active);
             if (active) boostBanner.classList.add("show");
             else boostBanner.classList.remove("show");
         }
-
         function updatePointerPhysics(dt) {
-            const stiffness = 180;
-            const damping = 12;
+            const stiffness = 180, damping = 12;
             const springForce = -stiffness * pointerAngle - damping * pointerVelocity;
             pointerVelocity += springForce * dt;
             pointerAngle += pointerVelocity * dt;
@@ -1108,12 +1537,10 @@
             if (pointerAngle < -POINTER_MAX_ANGLE) { pointerAngle = -POINTER_MAX_ANGLE; pointerVelocity = 0; }
             pointerWrap.style.transform = "translateX(-50%) rotate(" + (pointerAngle * 180 / Math.PI).toFixed(2) + "deg)";
         }
-
         function impulsePointer(speed) {
             const impulse = Math.min(0.9, speed * 0.03);
             pointerVelocity += impulse * (Math.random() < 0.5 ? 1 : -1);
         }
-
         let lastPhysTime = 0;
         function physicsLoop(now) {
             if (!lastPhysTime) lastPhysTime = now;
@@ -1127,30 +1554,19 @@
 
         function spin() {
             if (isSpinning) return;
-
             if (state.balance < state.bet) {
                 showResult("❌ Недостаточно монет для ставки " + fmt(state.bet), "lose");
                 haptic("warning");
                 return;
             }
-
-            // === БУСТ ===
             boostActiveThisSpin = (state.nextBoostIn <= 0);
             if (boostActiveThisSpin) {
                 const sectors = currentSectors();
                 const candidates = [];
-                for (let i = 0; i < sectors.length; i++) {
-                    if (sectors[i].mult > 0) candidates.push(i);
-                }
-                if (candidates.length > 0) {
-                    boostSectorIndex = candidates[Math.floor(Math.random() * candidates.length)];
-                } else {
-                    boostSectorIndex = -1;
-                    boostActiveThisSpin = false;
-                }
-                setBoostVisual(true);
-                playBoost();
-                haptic("success");
+                for (let i = 0; i < sectors.length; i++) if (sectors[i].mult > 0) candidates.push(i);
+                if (candidates.length > 0) boostSectorIndex = candidates[Math.floor(Math.random() * candidates.length)];
+                else { boostSectorIndex = -1; boostActiveThisSpin = false; }
+                setBoostVisual(true); playBoost(); haptic("success");
                 state.nextBoostIn = randBoostInterval();
                 safeSet(STORAGE.nextBoost, state.nextBoostIn);
             } else {
@@ -1159,10 +1575,8 @@
                 safeSet(STORAGE.nextBoost, state.nextBoostIn);
                 setBoostVisual(false);
             }
-
             const sectors = currentSectors();
             wheelDirty = true;
-
             const betAmount = state.bet;
             state.balance -= betAmount;
             safeSet(STORAGE.balance, state.balance);
@@ -1176,34 +1590,21 @@
 
             const winnerIndex = pickSectorIndex(sectors);
             const winnerSector = sectors[winnerIndex];
-
             const hitBoost = boostActiveThisSpin && winnerIndex === boostSectorIndex;
             const baseMult = hitBoost ? winnerSector.mult * 2 : winnerSector.mult;
-
-            // === WIN STREAK ===
-            // Победа — если попал не на 0. Серия учитывается ДО текущего спина.
-            // Бонус: +5% за каждую победу в серии, начиная со 2-й победы.
             const isWin = winnerSector.mult > 0;
             let streakBonusPct = 0;
-            if (isWin && state.streak >= 1) {
-                // state.streak — сколько уже побед подряд ДО этого спина
-                // Если у игрока была серия 1 и он снова выиграл — это 2-я победа,
-                // бонус +5% (за 1 предыдущую победу в серии).
-                streakBonusPct = state.streak * 5;
-            }
-
+            if (isWin && state.streak >= 1) streakBonusPct = state.streak * 5;
             const baseWinAmount = Math.round(betAmount * baseMult);
             const streakBonus = Math.round(baseWinAmount * streakBonusPct / 100);
             const winAmount = baseWinAmount + streakBonus;
 
-            // Угол остановки
             const extraSpins = 6 + Math.floor(Math.random() * 3);
             const targetMod = ((-winnerIndex * SECTOR_ANGLE) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
             const currentMod = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
             let delta = targetMod - currentMod;
             if (delta < 0) delta += Math.PI * 2;
             const finalRotation = currentRotation + extraSpins * Math.PI * 2 + delta;
-
             canvas.style.transition = "transform 6s cubic-bezier(0.17, 0.67, 0.12, 0.99)";
             canvas.style.transform = "rotate(" + finalRotation + "rad)";
 
@@ -1211,7 +1612,6 @@
             const spinStartTime = performance.now();
             const totalSectorsPassed = extraSpins * SECTOR_COUNT + 1;
             let lastTick = -1;
-
             function tickLoop() {
                 const elapsed = performance.now() - spinStartTime;
                 if (elapsed >= spinDuration) return;
@@ -1221,9 +1621,7 @@
                 if (passed > lastTick && p < 0.94) {
                     const rawSpeed = (1 - p) * (1 - p) * 3 * totalSectorsPassed * SECTOR_ANGLE / (spinDuration / 1000);
                     lastTick = passed;
-                    playTick();
-                    haptic("light");
-                    impulsePointer(rawSpeed);
+                    playTick(); haptic("light"); impulsePointer(rawSpeed);
                 }
                 requestAnimationFrame(tickLoop);
             }
@@ -1236,17 +1634,10 @@
                 void canvas.offsetWidth;
 
                 const prevInfo = computeLevelProgress(state.spins);
-
                 state.balance += winAmount;
                 state.spins += 1;
-
-                // Обновляем серию
-                if (isWin) {
-                    state.streak = state.streak + 1;
-                } else {
-                    state.streak = 0;
-                }
-
+                if (isWin) state.streak = state.streak + 1;
+                else state.streak = 0;
                 safeSet(STORAGE.balance, state.balance);
                 safeSet(STORAGE.spins, state.spins);
                 safeSet(STORAGE.streak, state.streak);
@@ -1254,7 +1645,6 @@
                 const newInfo = computeLevelProgress(state.spins);
                 const leveledUp = newInfo.level > prevInfo.level;
 
-                // Отправляем в Firebase (если настроен)
                 submitScoreToFirebase();
 
                 if (baseMult > 0) {
@@ -1266,23 +1656,17 @@
                         msg = "🎉 Выигрыш: " + formatMult(winnerSector.mult) +
                               " × ставка = +" + fmt(baseWinAmount) + " монет!";
                     }
-                    if (streakBonusPct > 0) {
-                        msg += " (+" + streakBonusPct + "% серия = +" + fmt(streakBonus) + ")";
-                    }
+                    if (streakBonusPct > 0) msg += " (+" + streakBonusPct + "% серия = +" + fmt(streakBonus) + ")";
                     showResult(msg, "win");
-                    playWin();
-                    haptic("success");
-                    launchConfetti();
+                    playWin(); haptic("success"); launchConfetti();
                 } else {
                     showResult("😢 Увы, пусто. Ставка " + fmt(betAmount) + " сгорела.", "lose");
-                    playLose();
-                    haptic("warning");
+                    playLose(); haptic("warning");
                 }
 
                 isSpinning = false;
                 spinBtn.disabled = false;
 
-                // === ОБНОВЛЕНИЕ КОЛЕСА РАЗ В 2 СПИНА ===
                 spinsSinceRefresh++;
                 if (spinsSinceRefresh >= REFRESH_EVERY_N_SPINS) {
                     spinsSinceRefresh = 0;
@@ -1291,11 +1675,8 @@
                             setBoostVisual(false);
                             boostSectorIndex = -1;
                             boostActiveThisSpin = false;
-
                             mutateLayoutAfterSpin();
                             wheelDirty = true;
-
-                            // «Подпрыгивание» + уведомление
                             canvas.style.transition = "transform 0.45s ease-out";
                             canvas.style.transform = "rotate(" + (currentRotation + Math.PI / SECTOR_COUNT) + "rad)";
                             setTimeout(function () {
@@ -1303,12 +1684,10 @@
                                 canvas.style.transform = "rotate(" + currentRotation + "rad)";
                                 wheelDirty = true;
                             }, 460);
-
                             showToast("🔄 Сектора колеса обновились!", 2000);
                         }
                     }, 800);
                 } else {
-                    // На нечётных спинах просто снимаем визуал буста
                     setTimeout(function () {
                         if (!isSpinning) {
                             setBoostVisual(false);
@@ -1324,13 +1703,13 @@
                         const pal = getPalette(newInfo.level);
                         showResult("⬆️ Уровень " + newInfo.level + ": " + pal.name + "! Следующая цель — " +
                                    requiredSpinsForLevel(newInfo.level) + " круток", "win");
-                        playLevelUp();
-                        haptic("success");
+                        playLevelUp(); haptic("success");
                     }, 1400);
                 }
 
                 wheelDirty = true;
                 updateUI();
+                checkMinesUnlock();
             }, spinDuration + 90);
         }
 
@@ -1342,44 +1721,28 @@
             const colors = ["#00e5ff", "#b14bff", "#ff2bd6", "#ffd76a", "#7dff8a", "#ff3b6b"];
             const end = Date.now() + 1600;
             (function frame() {
-                confetti({
-                    particleCount: 2,
-                    angle: 60,
-                    spread: 40,
-                    origin: { x: 0, y: 0.6 },
-                    colors: colors
-                });
-                confetti({
-                    particleCount: 2,
-                    angle: 120,
-                    spread: 40,
-                    origin: { x: 1, y: 0.6 },
-                    colors: colors
-                });
+                confetti({ particleCount: 2, angle: 60, spread: 40, origin: { x: 0, y: 0.6 }, colors: colors });
+                confetti({ particleCount: 2, angle: 120, spread: 40, origin: { x: 1, y: 0.6 }, colors: colors });
                 if (Date.now() < end) requestAnimationFrame(frame);
             })();
         }
 
         // ============================================================
-        //  FIREBASE — ОТПРАВКА И ЗАГРУЗКА ТОПА
+        //  FIREBASE
         // ============================================================
         let firebaseOnline = false;
-        let firebaseLeaders = []; // кэш последних загруженных лидеров
+        let firebaseLeaders = [];
         let firebasePushTimer = null;
-
         function firebaseUrl(path) {
             const base = FIREBASE_DB_URL.replace(/\/+$/, "");
             return base + "/" + path + ".json";
         }
-
         function isFirebaseConfigured() {
             return typeof FIREBASE_DB_URL === "string" && FIREBASE_DB_URL.length > 10 &&
                    (FIREBASE_DB_URL.indexOf("http") === 0);
         }
-
         function submitScoreToFirebase() {
             if (!isFirebaseConfigured()) return;
-            // Дебаунс: не чаще раза в 1.5 сек
             if (firebasePushTimer) clearTimeout(firebasePushTimer);
             firebasePushTimer = setTimeout(function () {
                 const payload = {
@@ -1393,28 +1756,16 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload),
                 }).then(function (res) {
-                    if (res.ok) {
-                        firebaseOnline = true;
-                        loadLeadersFromFirebase();
-                    }
-                }).catch(function (e) {
-                    firebaseOnline = false;
-                    console.warn("Firebase submit error:", e);
-                });
+                    if (res.ok) { firebaseOnline = true; loadLeadersFromFirebase(); }
+                }).catch(function () { firebaseOnline = false; });
             }, 1500);
         }
-
         function loadLeadersFromFirebase() {
             if (!isFirebaseConfigured()) return;
             fetch(firebaseUrl("players"))
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
-                    if (!data || typeof data !== "object") {
-                        firebaseLeaders = [];
-                        firebaseOnline = true;
-                        renderLeaders();
-                        return;
-                    }
+                    if (!data || typeof data !== "object") { firebaseLeaders = []; firebaseOnline = true; renderLeaders(); return; }
                     const arr = [];
                     Object.keys(data).forEach(function (key) {
                         const p = data[key];
@@ -1432,15 +1783,11 @@
                     firebaseOnline = true;
                     renderLeaders();
                 })
-                .catch(function (e) {
-                    firebaseOnline = false;
-                    console.warn("Firebase load error:", e);
-                    renderLeaders();
-                });
+                .catch(function () { firebaseOnline = false; renderLeaders(); });
         }
 
         // ============================================================
-        //  UI
+        //  UI (ШАПКА, УРОВЕНЬ)
         // ============================================================
         const balanceValue = document.getElementById("balanceValue");
         const userNameEl = document.getElementById("userName");
@@ -1464,7 +1811,6 @@
         userNameEl.textContent = playerName;
         avatarEl.textContent = playerAvatarLetter;
 
-        // Кнопка звука
         function updateSoundButton() {
             soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
             soundBtn.classList.toggle("muted", !soundEnabled);
@@ -1474,10 +1820,7 @@
             safeSet(STORAGE.sound, soundEnabled);
             updateSoundButton();
             haptic("light");
-            if (soundEnabled) {
-                initAudio();
-                playTick();
-            }
+            if (soundEnabled) { initAudio(); playTick(); }
         });
         updateSoundButton();
 
@@ -1498,7 +1841,6 @@
             balanceValue.textContent = fmt(state.balance);
             balanceValue.classList.toggle("low", state.balance < MIN_BET);
 
-            // Win Streak
             if (state.streak >= 2) {
                 streakBadge.textContent = "🔥 Серия: " + state.streak + " побед подряд (+" + (state.streak * 5) + "%)";
                 streakBadge.classList.add("show");
@@ -1524,13 +1866,8 @@
                 const betAttr = btn.getAttribute("data-bet");
                 btn.classList.toggle("active", String(state.bet) === betAttr);
                 const available = state.balance >= parseInt(betAttr, 10);
-                if (available) {
-                    btn.classList.remove("disabled");
-                    btn.disabled = false;
-                } else {
-                    btn.classList.add("disabled");
-                    btn.disabled = true;
-                }
+                if (available) { btn.classList.remove("disabled"); btn.disabled = false; }
+                else { btn.classList.add("disabled"); btn.disabled = true; }
             });
 
             updateDailyButton();
@@ -1560,7 +1897,6 @@
             const s = totalSec % 60;
             return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
         }
-
         dailyBtn.addEventListener("click", function () {
             const now = Date.now();
             if (now - state.lastDaily < DAILY_COOLDOWN) return;
@@ -1573,8 +1909,8 @@
             playWin();
             submitScoreToFirebase();
             updateUI();
+            checkMinesUnlock();
         });
-
         topupBtn.addEventListener("click", function () {
             if (state.balance >= TOPUP_THRESHOLD) { updateTopupButton(); return; }
             state.balance += TOPUP_AMOUNT;
@@ -1585,14 +1921,10 @@
             updateUI();
         });
 
-        // ============================================================
-        //  СТАВКИ
-        // ============================================================
         betsGrid.addEventListener("click", function (e) {
             const btn = e.target.closest(".bet-btn");
             if (!btn || btn.disabled) return;
-            const betAttr = btn.getAttribute("data-bet");
-            state.bet = parseInt(betAttr, 10);
+            state.bet = parseInt(btn.getAttribute("data-bet"), 10);
             safeSet(STORAGE.bet, state.bet);
             haptic("light");
             initAudio();
@@ -1602,51 +1934,28 @@
         // ============================================================
         //  ДОСКА ЛИДЕРОВ
         // ============================================================
-        const FAKE_PLAYERS = [
-            { name: "Алексей",  balance: 18500 },
-            { name: "Мария",    balance: 11200 },
-            { name: "Дмитрий",  balance: 7400  },
-            { name: "Ольга",    balance: 3200  },
-        ];
-
         function renderLeaders() {
             leadersList.innerHTML = "";
-
-            // Если Firebase настроен
             if (isFirebaseConfigured()) {
                 leadersTitle.classList.toggle("online", firebaseOnline);
                 leadersHint.style.display = "none";
-
                 if (firebaseLeaders.length === 0) {
-                    // Ещё не загрузилось — показываем заглушку
                     const loading = document.createElement("div");
                     loading.className = "leaders-hint";
                     loading.textContent = "Загрузка рейтинга...";
                     leadersList.appendChild(loading);
                     return;
                 }
-
                 const top10 = firebaseLeaders.slice(0, 10);
-                // Убедимся, что текущий игрок присутствует в списке
                 const hasMe = top10.some(function (p) { return p.id === userId; });
                 if (!hasMe) {
-                    // Найдём в полном списке
                     const meInFull = firebaseLeaders.findIndex(function (p) { return p.id === userId; });
                     if (meInFull === -1) {
-                        // Ещё не отправили — добавим локально
-                        const meRow = {
-                            id: userId,
-                            name: playerName,
-                            letter: playerAvatarLetter,
-                            balance: state.balance,
-                            me: true,
-                        };
-                        top10.push(meRow);
+                        top10.push({ id: userId, name: playerName, letter: playerAvatarLetter, balance: state.balance, me: true });
                         top10.sort(function (a, b) { return b.balance - a.balance; });
                         if (top10.length > 10) top10.length = 10;
                     }
                 }
-
                 top10.forEach(function (p, idx) {
                     const row = document.createElement("div");
                     const isMe = (p.id === userId) || p.me;
@@ -1658,8 +1967,6 @@
                         '<span class="lbal">' + fmt(p.balance) + ' 🪙</span>';
                     leadersList.appendChild(row);
                 });
-
-                // Если игрок не попал в топ-10 — показываем отдельной строкой
                 const meInTop10 = top10.some(function (p) { return (p.id === userId) || p.me; });
                 if (!meInTop10) {
                     const meIndex = firebaseLeaders.findIndex(function (p) { return p.id === userId; });
@@ -1675,12 +1982,8 @@
                 }
                 return;
             }
-
-            // === ОФФЛАЙН-РЕЖИМ (Firebase не настроен) ===
             leadersTitle.classList.remove("online");
             leadersHint.style.display = "block";
-
-            // Показываем только текущего игрока
             const row = document.createElement("div");
             row.className = "leader-row me";
             row.innerHTML =
@@ -1690,6 +1993,421 @@
                 '<span class="lbal">' + fmt(state.balance) + ' 🪙</span>';
             leadersList.appendChild(row);
         }
+
+        // ============================================================
+        //  СИСТЕМА РАЗБЛОКИРОВКИ САПЁРОВ
+        // ============================================================
+        const minesLockIcon = document.getElementById("minesLockIcon");
+        const lockScreen = document.getElementById("lockScreen");
+        const minesGame = document.getElementById("minesGame");
+        const reqLevel = document.getElementById("reqLevel");
+        const reqBalance = document.getElementById("reqBalance");
+        const reqLevelText = document.getElementById("reqLevelText");
+        const reqLevelBar = document.getElementById("reqLevelBar");
+        const reqLevelStatus = document.getElementById("reqLevelStatus");
+        const reqBalanceText = document.getElementById("reqBalanceText");
+        const reqBalanceBar = document.getElementById("reqBalanceBar");
+        const reqBalanceStatus = document.getElementById("reqBalanceStatus");
+        const backToWheelBtn = document.getElementById("backToWheelBtn");
+
+        function isMinesUnlocked() { return state.minesUnlocked === true; }
+
+        function checkMinesUnlock() {
+            if (isMinesUnlocked()) {
+                minesLockIcon.textContent = "";
+                minesLockIcon.style.display = "none";
+                return;
+            }
+            const info = getCurrentLevelInfo();
+            const levelOk = info.level >= MINES_REQUIRED_LEVEL;
+            const balanceOk = state.balance >= MINES_REQUIRED_BALANCE;
+            if (levelOk && balanceOk) {
+                state.minesUnlocked = true;
+                safeSet(STORAGE.minesUnlocked, true); // НОВЫЙ ключ ny_mines_unlocked
+                minesLockIcon.textContent = "";
+                minesLockIcon.style.display = "none";
+                playUnlock();
+                haptic("success");
+                if (currentTab === "mines") {
+                    showMinesScreen();
+                    showMinesResult("🔓 Сапёры разблокированы!", "win");
+                } else {
+                    showResult("🔓 Игра «Сапёры» разблокирована!", "win");
+                }
+                launchConfetti();
+            }
+        }
+
+        function updateLockProgress() {
+            const info = getCurrentLevelInfo();
+            const levelVal = info.level;
+            const balanceVal = state.balance;
+            const levelOk = levelVal >= MINES_REQUIRED_LEVEL;
+            reqLevelText.textContent = levelVal + " / " + MINES_REQUIRED_LEVEL;
+            const levelPct = Math.min(100, (levelVal / MINES_REQUIRED_LEVEL) * 100);
+            reqLevelBar.style.width = levelPct + "%";
+            reqLevelStatus.textContent = levelOk ? "✅" : "❌";
+            reqLevel.classList.toggle("done", levelOk);
+
+            const balanceOk = balanceVal >= MINES_REQUIRED_BALANCE;
+            reqBalanceText.textContent = fmt(balanceVal) + " / " + fmt(MINES_REQUIRED_BALANCE);
+            const balancePct = Math.min(100, (balanceVal / MINES_REQUIRED_BALANCE) * 100);
+            reqBalanceBar.style.width = balancePct + "%";
+            reqBalanceStatus.textContent = balanceOk ? "✅" : "❌";
+            reqBalance.classList.toggle("done", balanceOk);
+        }
+
+        function showLockScreen() {
+            lockScreen.style.display = "block";
+            minesGame.style.display = "none";
+            updateLockProgress();
+        }
+        function showMinesScreen() {
+            lockScreen.style.display = "none";
+            minesGame.style.display = "flex";
+            initMines();
+        }
+        backToWheelBtn.addEventListener("click", function () { switchTab("wheel"); });
+
+        // ============================================================
+        //  САПЁРЫ — ЛОГИКА
+        // ============================================================
+        const minesBoard = document.getElementById("minesBoard");
+        const minesPlayBtn = document.getElementById("minesPlayBtn");
+        const minesRandomBtn = document.getElementById("minesRandomBtn");
+        const minesCashoutBtn = document.getElementById("minesCashoutBtn");
+        const minesResult = document.getElementById("minesResult");
+        const minesBetInput = document.getElementById("minesBetInput");
+        const openedCountEl = document.getElementById("openedCount");
+        const potentialPotEl = document.getElementById("potentialPot");
+        const multStrip = document.getElementById("multStrip");
+        const difficultyGrid = document.getElementById("difficultyGrid");
+        const quickBets = document.getElementById("quickBets");
+        const modX2 = document.getElementById("modX2");
+        const modHalf = document.getElementById("modHalf");
+        const modMax = document.getElementById("modMax");
+
+        const MINES_GRID_SIZE = 25;
+        let minesState = {
+            playing: false,
+            bombs: 3,
+            bet: 500,
+            board: [],
+            openedCount: 0,
+            currentMult: 1,
+            currentPot: 0,
+        };
+
+        function getMultiplierForDifficulty(bombs, opened) {
+            if (opened <= 0) return 1;
+            const safeCells = MINES_GRID_SIZE - bombs;
+            let mult = 1;
+            for (let k = 0; k < opened; k++) {
+                mult *= safeCells / (safeCells - k);
+            }
+            return mult * 0.97;
+        }
+        function getMultiplierList(bombs) {
+            const safeCells = MINES_GRID_SIZE - bombs;
+            const list = [];
+            for (let i = 0; i <= safeCells; i++) list.push(getMultiplierForDifficulty(bombs, i));
+            return list;
+        }
+
+        function showMinesResult(text, kind) {
+            minesResult.textContent = text;
+            minesResult.classList.remove("win", "lose");
+            void minesResult.offsetWidth;
+            if (kind) minesResult.classList.add(kind);
+        }
+
+        function renderMultStrip() {
+            multStrip.innerHTML = "";
+            const list = getMultiplierList(minesState.bombs);
+            list.forEach(function (m, idx) {
+                const chip = document.createElement("div");
+                chip.className = "mult-chip";
+                if (idx < minesState.openedCount) chip.classList.add("passed");
+                else if (idx === minesState.openedCount && minesState.playing) chip.classList.add("current");
+                else if (idx === 0 && !minesState.playing) chip.classList.add("current");
+                chip.textContent = "x" + m.toFixed(2);
+                multStrip.appendChild(chip);
+            });
+        }
+
+        function updateMinesUI() {
+            openedCountEl.textContent = minesState.openedCount;
+            potentialPotEl.textContent = fmt(minesState.currentPot);
+            if (minesState.playing && minesState.openedCount > 0) {
+                minesCashoutBtn.classList.add("show");
+                minesCashoutBtn.textContent = "💰 Забрать " + fmt(minesState.currentPot) + " монет";
+            } else {
+                minesCashoutBtn.classList.remove("show");
+            }
+            minesRandomBtn.disabled = !minesState.playing || minesState.openedCount >= MINES_GRID_SIZE - minesState.bombs;
+            renderMultStrip();
+        }
+
+        function renderMinesBoard() {
+            minesBoard.innerHTML = "";
+            for (let i = 0; i < MINES_GRID_SIZE; i++) {
+                const cell = document.createElement("button");
+                cell.className = "mine-cell";
+                cell.dataset.index = i;
+                cell.disabled = !minesState.playing;
+                if (minesState.board[i].opened) {
+                    if (minesState.board[i].isBomb) cell.classList.add("opened-bomb");
+                    else cell.classList.add("opened-safe");
+                    cell.disabled = true;
+                }
+                minesBoard.appendChild(cell);
+            }
+        }
+
+        function initMines() {
+            if (!minesState.playing) {
+                minesState.bombs = parseInt(difficultyGrid.querySelector(".diff-btn.active").dataset.bombs, 10);
+                minesState.bet = clampMinesBet(state.minesBet);
+                minesBetInput.value = minesState.bet;
+                minesState.board = [];
+                for (let i = 0; i < MINES_GRID_SIZE; i++) minesState.board.push({ isBomb: false, opened: false });
+                minesState.openedCount = 0;
+                minesState.currentMult = 1;
+                minesState.currentPot = 0;
+                minesBoard.innerHTML = "";
+                for (let i = 0; i < MINES_GRID_SIZE; i++) {
+                    const cell = document.createElement("button");
+                    cell.className = "mine-cell";
+                    cell.dataset.index = i;
+                    cell.disabled = true;
+                    minesBoard.appendChild(cell);
+                }
+                minesPlayBtn.disabled = false;
+                minesPlayBtn.textContent = "🎮 Играть";
+                minesRandomBtn.disabled = true;
+                minesCashoutBtn.classList.remove("show");
+                minesCashoutBtn.textContent = "💰 Забрать 0 монет";
+                minesResult.textContent = "";
+                minesResult.classList.remove("win", "lose");
+                updateMinesUI();
+                setMinesControlsEnabled(true);
+            }
+        }
+
+        function clampMinesBet(v) {
+            v = Math.round(Number(v) || MINES_BET_MIN);
+            if (v < MINES_BET_MIN) v = MINES_BET_MIN;
+            if (v > MINES_BET_MAX) v = MINES_BET_MAX;
+            return v;
+        }
+
+        function setMinesControlsEnabled(enabled) {
+            difficultyGrid.querySelectorAll(".diff-btn").forEach(function (b) { b.disabled = !enabled; });
+            minesBetInput.disabled = !enabled;
+            quickBets.querySelectorAll(".quick-bet-btn").forEach(function (b) { b.disabled = !enabled; });
+            modX2.disabled = !enabled;
+            modHalf.disabled = !enabled;
+            modMax.disabled = !enabled;
+        }
+
+        function startMinesRound() {
+            if (minesState.playing) return;
+            const bet = clampMinesBet(minesBetInput.value);
+            state.minesBet = bet;
+            safeSet(STORAGE.minesBet, bet); // новый ключ
+            if (state.balance < bet) {
+                showMinesResult("❌ Недостаточно монет для ставки " + fmt(bet), "lose");
+                haptic("warning");
+                return;
+            }
+            state.balance -= bet;
+            safeSet(STORAGE.balance, state.balance); // старый ключ баланса — общий
+            updateUI();
+
+            minesState.bet = bet;
+            minesState.bombs = parseInt(difficultyGrid.querySelector(".diff-btn.active").dataset.bombs, 10);
+            const indices = [];
+            for (let i = 0; i < MINES_GRID_SIZE; i++) indices.push(i);
+            const shuffled = shuffle(indices);
+            const bombSet = new Set(shuffled.slice(0, minesState.bombs));
+            minesState.board = [];
+            for (let i = 0; i < MINES_GRID_SIZE; i++) {
+                minesState.board.push({ isBomb: bombSet.has(i), opened: false });
+            }
+            minesState.openedCount = 0;
+            minesState.currentMult = 1;
+            minesState.currentPot = bet;
+            minesState.playing = true;
+
+            renderMinesBoard();
+            setMinesControlsEnabled(false);
+            minesPlayBtn.disabled = true;
+            minesPlayBtn.textContent = "🎮 Игра идёт";
+            showMinesResult("Нажимайте на клетки, чтобы открывать безопасные!", "");
+            updateMinesUI();
+            haptic("medium");
+            initAudio();
+        }
+
+        function openCell(idx) {
+            if (!minesState.playing) return;
+            if (minesState.board[idx].opened) return;
+            minesState.board[idx].opened = true;
+            const cellEl = minesBoard.children[idx];
+
+            if (minesState.board[idx].isBomb) {
+                cellEl.classList.add("opened-bomb");
+                cellEl.disabled = true;
+                minesState.playing = false;
+                playExplosion();
+                haptic("heavy");
+                setTimeout(function () {
+                    for (let i = 0; i < MINES_GRID_SIZE; i++) {
+                        if (i === idx) continue;
+                        const el = minesBoard.children[i];
+                        if (minesState.board[i].isBomb) el.classList.add("revealed-bomb");
+                        else if (!minesState.board[i].opened) el.classList.add("revealed-safe");
+                        el.disabled = true;
+                    }
+                }, 400);
+                showMinesResult("💥 Бум! Ставка " + fmt(minesState.bet) + " сгорела.", "lose");
+                minesCashoutBtn.classList.remove("show");
+                minesRandomBtn.disabled = true;
+                minesPlayBtn.disabled = false;
+                minesPlayBtn.textContent = "🎮 Играть снова";
+                setMinesControlsEnabled(true);
+                setTimeout(function () { minesState.playing = false; }, 100);
+                return;
+            }
+
+            cellEl.classList.add("opened-safe");
+            cellEl.disabled = true;
+            minesState.openedCount++;
+            minesState.currentMult = getMultiplierForDifficulty(minesState.bombs, minesState.openedCount);
+            minesState.currentPot = Math.round(minesState.bet * minesState.currentMult);
+            playSafeCell();
+            haptic("light");
+            updateMinesUI();
+
+            const safeCells = MINES_GRID_SIZE - minesState.bombs;
+            if (minesState.openedCount >= safeCells) cashoutMines(true);
+        }
+
+        function cashoutMines(auto) {
+            if (!minesState.playing || minesState.openedCount === 0) return;
+            const winAmount = minesState.currentPot;
+            state.balance += winAmount;
+            safeSet(STORAGE.balance, state.balance); // общий ключ баланса
+            minesState.playing = false;
+            playWin();
+            haptic("success");
+            launchConfetti();
+            showMinesResult((auto ? "🏆 Поле очищено! " : "💰 Вы забрали ") + "+" + fmt(winAmount) + " монет!", "win");
+            minesCashoutBtn.classList.remove("show");
+            minesRandomBtn.disabled = true;
+            minesPlayBtn.disabled = false;
+            minesPlayBtn.textContent = "🎮 Играть снова";
+            setMinesControlsEnabled(true);
+            for (let i = 0; i < MINES_GRID_SIZE; i++) {
+                const el = minesBoard.children[i];
+                if (minesState.board[i].isBomb) el.classList.add("revealed-bomb");
+                el.disabled = true;
+            }
+            submitScoreToFirebase();
+            updateUI();
+            checkMinesUnlock();
+        }
+
+        minesPlayBtn.addEventListener("click", function () {
+            initAudio();
+            haptic("medium");
+            if (!minesState.playing) startMinesRound();
+        });
+        minesCashoutBtn.addEventListener("click", function () { cashoutMines(false); });
+        minesRandomBtn.addEventListener("click", function () {
+            if (!minesState.playing) return;
+            const closed = [];
+            for (let i = 0; i < MINES_GRID_SIZE; i++) if (!minesState.board[i].opened) closed.push(i);
+            if (closed.length === 0) return;
+            const randomIdx = closed[Math.floor(Math.random() * closed.length)];
+            openCell(randomIdx);
+        });
+
+        minesBoard.addEventListener("click", function (e) {
+            const cell = e.target.closest(".mine-cell");
+            if (!cell || cell.disabled) return;
+            const idx = parseInt(cell.dataset.index, 10);
+            openCell(idx);
+        });
+
+        difficultyGrid.addEventListener("click", function (e) {
+            const btn = e.target.closest(".diff-btn");
+            if (!btn || btn.disabled) return;
+            difficultyGrid.querySelectorAll(".diff-btn").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            minesState.bombs = parseInt(btn.dataset.bombs, 10);
+            state.minesDiff = minesState.bombs;
+            safeSet(STORAGE.minesDiff, minesState.bombs); // новый ключ
+            renderMultStrip();
+            haptic("light");
+        });
+
+        quickBets.addEventListener("click", function (e) {
+            const btn = e.target.closest(".quick-bet-btn");
+            if (!btn || btn.disabled) return;
+            minesBetInput.value = clampMinesBet(btn.dataset.bet);
+            haptic("light");
+        });
+
+        modX2.addEventListener("click", function () {
+            minesBetInput.value = clampMinesBet(Number(minesBetInput.value) * 2);
+            haptic("light");
+        });
+        modHalf.addEventListener("click", function () {
+            minesBetInput.value = clampMinesBet(Math.floor(Number(minesBetInput.value) / 2));
+            haptic("light");
+        });
+        modMax.addEventListener("click", function () {
+            const maxBet = Math.min(MINES_BET_MAX, state.balance);
+            minesBetInput.value = clampMinesBet(maxBet);
+            haptic("light");
+        });
+        minesBetInput.addEventListener("change", function () {
+            minesBetInput.value = clampMinesBet(minesBetInput.value);
+        });
+
+        // ============================================================
+        //  НИЖНИЙ TAB BAR
+        // ============================================================
+        const tabBtnWheel = document.getElementById("tabBtnWheel");
+        const tabBtnMines = document.getElementById("tabBtnMines");
+        const tabWheel = document.getElementById("tab-wheel");
+        const tabMines = document.getElementById("tab-mines");
+        let currentTab = "wheel";
+
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab === "wheel") {
+                tabWheel.classList.add("active");
+                tabMines.classList.remove("active");
+                tabBtnWheel.classList.add("active");
+                tabBtnMines.classList.remove("active");
+            } else {
+                tabWheel.classList.remove("active");
+                tabMines.classList.add("active");
+                tabBtnMines.classList.add("active");
+                tabBtnWheel.classList.remove("active");
+                if (isMinesUnlocked()) showMinesScreen();
+                else {
+                    checkMinesUnlock();
+                    if (isMinesUnlocked()) showMinesScreen();
+                    else showLockScreen();
+                }
+            }
+            haptic("light");
+        }
+        tabBtnWheel.addEventListener("click", function () { initAudio(); switchTab("wheel"); });
+        tabBtnMines.addEventListener("click", function () { initAudio(); switchTab("mines"); });
 
         // ============================================================
         //  КНОПКА КРУТИТЬ
@@ -1704,18 +2422,34 @@
         //  СТАРТ
         // ============================================================
         function start() {
-            if (tg) {
-                try { tg.ready(); tg.expand(); } catch (e) {}
-            }
+            if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
             wheelDirty = true;
             setBoostVisual(false);
+
+            if (state.minesDiff) {
+                const diffBtns = difficultyGrid.querySelectorAll(".diff-btn");
+                diffBtns.forEach(function (b) {
+                    if (parseInt(b.dataset.bombs, 10) === state.minesDiff) {
+                        diffBtns.forEach(function (x) { x.classList.remove("active"); });
+                        b.classList.add("active");
+                    }
+                });
+            }
+            minesBetInput.value = clampMinesBet(state.minesBet);
+
+            if (isMinesUnlocked()) {
+                minesLockIcon.style.display = "none";
+            } else {
+                minesLockIcon.textContent = "🔒";
+                checkMinesUnlock();
+            }
+
+            initMines();
             updateUI();
 
-            // Если Firebase настроен — загружаем топ и отправляем свой результат
             if (isFirebaseConfigured()) {
                 loadLeadersFromFirebase();
                 submitScoreToFirebase();
-                // Периодическое обновление топа раз в 20 сек
                 setInterval(loadLeadersFromFirebase, 20000);
             }
 
