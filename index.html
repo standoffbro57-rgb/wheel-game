@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Колесо Фортуны</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg1: #070a14;
+      --bg2: #0d1226;
+      --neon: #00f0ff;
+      --neon2: #ff2bd6;
+      --gold: #ffd166;
+      --text: #eaf6ff;
+      --muted: #8ea0c2;
+      --danger: #ff4d6d;
+      --ok: #39ff14;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #12204a 0%, var(--bg2) 35%, var(--bg1) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 10px 12px 12px;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(0, 240, 255, 0.10), transparent 35%),
+        radial-gradient(circle at 80% 90%, rgba(255, 43, 214, 0.10), transparent 35%);
+      z-index: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(13, 18, 38, 0.72);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.10), inset 0 0 18px rgba(255, 43, 214, 0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--neon), var(--neon2));
+      color: #06101f;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+      flex: 0 0 auto;
+    }
+
+    .player-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .balance {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.10);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.14);
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .balance .coin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff6c7, #ffd166 45%, #c98a00 100%);
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.7);
+      display: inline-block;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(80vw, 330px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+      flex: 0 0 auto;
+    }
+
+    .wheel-glow {
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      background:
+        conic-gradient(from 0deg, rgba(0, 240, 255, 0.35), rgba(255, 43, 214, 0.35), rgba(255, 209, 102, 0.35), rgba(0, 240, 255, 0.35));
+      filter: blur(22px);
+      opacity: 0.75;
+      animation: glowPulse 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.98); }
+      50% { opacity: 0.95; transform: scale(1.03); }
+    }
+
+    .wheel-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 240, 255, 0.65);
+      box-shadow:
+        0 0 28px rgba(0, 240, 255, 0.45),
+        inset 0 0 28px rgba(255, 43, 214, 0.20);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .wheel-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      z-index: 2;
+      box-shadow:
+        0 0 40px rgba(0, 240, 255, 0.22),
+        0 0 80px rgba(255, 43, 214, 0.12),
+        inset 0 0 40px rgba(0, 0, 0, 0.55);
+      transition: transform 0.1s ease;
+      will-change: transform;
+    }
+
+    .wheel-canvas.spinning {
+      filter: saturate(1.15);
+    }
+
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 32px solid var(--gold);
+      filter:
+        drop-shadow(0 0 10px rgba(255, 209, 102, 0.95))
+        drop-shadow(0 0 22px rgba(255, 43, 214, 0.45));
+      animation: pointerPulse 1.8s ease-in-out infinite;
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      left: -9px;
+      top: -32px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff7d6, #ffd166 55%, #b97a00);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.9);
+    }
+
+    @keyframes pointerPulse {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(3px); }
+    }
+
+    .hub {
+      position: absolute;
+      z-index: 5;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 35% 30%, #1d2a52, #0a1022 65%);
+      border: 2px solid rgba(0, 240, 255, 0.65);
+      box-shadow:
+        0 0 22px rgba(0, 240, 255, 0.5),
+        inset 0 0 22px rgba(255, 43, 214, 0.25);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      text-align: center;
+      pointer-events: none;
+      line-height: 1.15;
+    }
+
+    .hub span {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Полоска последних выигрышей */
+    .history {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: rgba(13, 18, 38, 0.62);
+      border: 1px solid rgba(0, 240, 255, 0.18);
+      box-shadow: inset 0 0 16px rgba(255, 43, 214, 0.05);
+      backdrop-filter: blur(8px);
+    }
+
+    .history-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .history-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .history-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 900;
+      color: #04101e;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.18);
+      flex: 0 0 auto;
+      transition: transform 0.2s ease;
+    }
+
+    .history-dot.empty {
+      background: rgba(142, 160, 194, 0.14);
+      color: rgba(142, 160, 194, 0.55);
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    .history-dot.pop {
+      animation: dotPop 0.35s ease;
+    }
+
+    @keyframes dotPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Плашка результата — обычный блок в потоке */
+    .result-toast {
+      width: 100%;
+      max-width: 420px;
+      margin: 6px 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(8, 13, 28, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.18),
+        inset 0 0 14px rgba(255, 43, 214, 0.08);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.3;
+      opacity: 0;
+      transform: translateY(-6px);
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
+      overflow: hidden;
+      transition:
+        opacity 0.22s ease,
+        transform 0.22s ease,
+        max-height 0.25s ease,
+        padding 0.25s ease,
+        border-width 0.25s ease,
+        margin 0.25s ease;
+      pointer-events: none;
+    }
+
+    .result-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 80px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+      border-width: 1px;
+    }
+
+    .result-toast.win {
+      border-color: rgba(57, 255, 20, 0.6);
+      box-shadow:
+        0 0 20px rgba(57, 255, 20, 0.28),
+        inset 0 0 14px rgba(0, 240, 255, 0.08);
+    }
+
+    .result-toast.lose {
+      border-color: rgba(255, 77, 109, 0.6);
+      box-shadow:
+        0 0 20px rgba(255, 77, 109, 0.26),
+        inset 0 0 14px rgba(255, 43, 214, 0.08);
+    }
+
+    /* Блок управления */
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+      padding-top: 4px;
+    }
+
+    /* Выбор ставки */
+    .bets {
+      width: 100%;
+      max-width: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .bet-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(13, 18, 38, 0.68);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .bet-btn .bcoin {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff6c7, #ffd166 45%, #c98a00 100%);
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.6);
+      display: inline-block;
+    }
+
+    .bet-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bet-btn.active {
+      color: #04101e;
+      border-color: rgba(0, 240, 255, 0.85);
+      background: linear-gradient(135deg, #00f0ff 0%, #7df9ff 50%, #ff2bd6 100%);
+      box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.45),
+        0 0 30px rgba(255, 43, 214, 0.22);
+    }
+
+    .bet-btn.active .bcoin {
+      box-shadow: 0 0 8px rgba(4, 16, 30, 0.5);
+    }
+
+    .bet-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Главная кнопка */
+    .spin-btn {
+      width: 100%;
+      max-width: 330px;
+      padding: 16px 18px;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #04101e;
+      background: linear-gradient(135deg, #00f0ff 0%, #7df9ff 35%, #ff2bd6 100%);
+      box-shadow:
+        0 0 26px rgba(0, 240, 255, 0.48),
+        0 0 44px rgba(255, 43, 214, 0.28),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.08s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.2;
+      min-height: 56px;
+    }
+
+    .spin-btn .btn-text {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .spin-btn:active {
+      transform: scale(0.96);
+      box-shadow:
+        0 0 18px rgba(0, 240, 255, 0.4),
+        0 0 28px rgba(255, 43, 214, 0.24),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .spin-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.25) brightness(0.85);
+      opacity: 0.8;
+      transform: none;
+    }
+
+    /* Ежедневный бонус */
+    .bonus-btn {
+      width: 100%;
+      max-width: 330px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(57, 255, 20, 0.35);
+      background: rgba(57, 255, 20, 0.08);
+      color: var(--ok);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.10);
+      white-space: nowrap;
+    }
+
+    .bonus-btn:active {
+      transform: scale(0.97);
+    }
+
+    .bonus-btn:disabled {
+      cursor: not-allowed;
+      border-color: rgba(142, 160, 194, 0.30);
+      background: rgba(142, 160, 194, 0.08);
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    .bonus-btn .bonus-ico {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.35;
+      min-height: 18px;
+    }
+
+    @media (max-height: 760px) {
+      .wheel-wrap { width: min(70vw, 280px); }
+      .hub { width: 68px; height: 68px; font-size: 10px; }
+      .hub span { font-size: 9px; }
+      .spin-btn { padding: 14px 16px; font-size: 17px; min-height: 50px; }
+      .topbar { padding: 7px 10px; }
+      .history { padding: 6px 10px; }
+      .history-dot { width: 22px; height: 22px; font-size: 8px; }
+      .bet-btn { padding: 8px 4px; font-size: 12px; }
+      .bonus-btn { padding: 10px 12px; font-size: 12px; }
+      .app { gap: 6px; }
+      .result-toast { font-size: 12px; }
+    }
+
+    @media (max-height: 680px) {
+      .wheel-wrap { width: min(64vw, 240px); }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="player">
+        <div class="avatar" id="avatar">И</div>
+        <div class="player-name" id="playerName">Игрок</div>
+      </div>
+      <div class="balance">
+        <span class="coin"></span>
+        <span id="balance">300</span>
+      </div>
+    </div>
+
+    <div class="wheel-wrap">
+      <div class="wheel-glow"></div>
+      <div class="pointer"></div>
+      <canvas class="wheel-canvas" id="wheel" width="720" height="720"></canvas>
+      <div class="wheel-ring"></div>
+      <div class="hub">
+        КОЛЕСО
+        <span>ФОРТУНЫ</span>
+      </div>
+    </div>
+
+    <div class="history">
+      <div class="history-label">Последние</div>
+      <div class="history-dots" id="historyDots"></div>
+    </div>
+
+    <div class="result-toast" id="toast"></div>
+
+    <div class="controls">
+      <div class="bets" id="bets">
+        <button class="bet-btn" data-bet="50"><span class="bcoin"></span>50</button>
+        <button class="bet-btn" data-bet="100"><span class="bcoin"></span>100</button>
+        <button class="bet-btn" data-bet="250"><span class="bcoin"></span>250</button>
+      </div>
+
+      <button class="spin-btn" id="spinBtn"><span class="btn-text" id="spinBtnText">КРУТИТЬ · 50</span></button>
+
+      <button class="bonus-btn" id="bonusBtn">
+        <span class="bonus-ico">🎁</span>
+        <span id="bonusText">Ежедневный бонус (+250 монет)</span>
+      </button>
+
+      <div class="hint" id="hint">Выберите ставку и крутите колесо.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------- Telegram WebApp ----------
+      let tg = null;
+      try {
+        tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      } catch (e) {
+        tg = null;
+      }
+
+      if (tg) {
+        try { tg.expand(); } catch (e) {}
+        try { tg.ready(); } catch (e) {}
+      }
+
+      // ---------- Haptic ----------
+      let hapticsEnabled = false;
+      try {
+        hapticsEnabled = !!(tg && tg.HapticFeedback && typeof tg.HapticFeedback.impactOccurred === "function");
+      } catch (e) {
+        hapticsEnabled = false;
+      }
+
+      function hapticLight() {
+        if (!hapticsEnabled) return;
+        try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+      }
+
+      function hapticMedium() {
+        if (!hapticsEnabled) return;
+        try { tg.HapticFeedback.impactOccurred("medium"); } catch (e) {}
+      }
+
+      // ---------- АУДИО ----------
+      let audioCtx = null;
+      let masterGain = null;
+
+      function initAudio() {
+        if (audioCtx) return audioCtx;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.9;
+          masterGain.connect(audioCtx.destination);
+        } catch (e) {
+          audioCtx = null;
+          masterGain = null;
+        }
+        return audioCtx;
+      }
+
+      function unlockAudio() {
+        const ctx = initAudio();
+        if (!ctx) return;
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(function () {});
+        }
+        try {
+          const b = ctx.createBuffer(1, 1, 22050);
+          const s = ctx.createBufferSource();
+          s.buffer = b;
+          s.connect(ctx.destination);
+          s.start(0);
+        } catch (e) {}
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = initAudio();
+        if (!ctx || !masterGain) return;
+        const now = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(volume || 0.35, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.12));
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + (duration || 0.12) + 0.03);
+      }
+
+      function playClickTick(speedFactor) {
+        const ctx = initAudio();
+        if (!ctx) return;
+        if (ctx.state === "suspended") ctx.resume().catch(function () {});
+        const f = 1 - (speedFactor || 0) * 0.55;
+        playTone((1300 + Math.random() * 250) * f, 0.045, "square", 0.22, 0);
+        playTone((650 + Math.random() * 100) * f, 0.05, "triangle", 0.18, 0);
+      }
+
+      function playWinSound() {
+        const ctx = initAudio();
+        if (!ctx) return;
+        if (ctx.state === "suspended") ctx.resume().catch(function () {});
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach(function (f, i) {
+          playTone(f, 0.22, "triangle", 0.32, i * 0.09);
+          playTone(f * 2, 0.16, "sine", 0.12, i * 0.09);
+        });
+      }
+
+      function playLoseSound() {
+        const ctx = initAudio();
+        if (!ctx) return;
+        if (ctx.state === "suspended") ctx.resume().catch(function () {});
+        playTone(392, 0.25, "sawtooth", 0.22, 0);
+        playTone(261.63, 0.35, "sawtooth", 0.22, 0.14);
+      }
+
+      function firstGestureUnlock() {
+        unlockAudio();
+        window.removeEventListener("pointerdown", firstGestureUnlock);
+        window.removeEventListener("touchstart", firstGestureUnlock);
+        window.removeEventListener("click", firstGestureUnlock);
+      }
+      window.addEventListener("pointerdown", firstGestureUnlock, { passive: true });
+      window.addEventListener("touchstart", firstGestureUnlock, { passive: true });
+      window.addEventListener("click", firstGestureUnlock, { passive: true });
+
+      // ---------- Данные игрока ----------
+      const STORAGE_BALANCE = "wheel_fortune_balance_v2";
+      const STORAGE_BONUS = "wheel_fortune_bonus_v2";
+      const STORAGE_HISTORY = "wheel_fortune_history_v2";
+      const STORAGE_BET = "wheel_fortune_bet_v2";
+
+      const DEFAULT_BALANCE = 300;
+      const BONUS_AMOUNT = 250;
+      const BONUS_COOLDOWN = 24 * 60 * 60 * 1000;
+      const BETS = [50, 100, 250];
+      const HISTORY_MAX = 4;
+
+      let balance = DEFAULT_BALANCE;
+      let currentBet = 50;
+      let lastBonusTime = 0;
+      let history = [];
+
+      try {
+        const saved = localStorage.getItem(STORAGE_BALANCE);
+        if (saved !== null) {
+          const n = Number(saved);
+          if (Number.isFinite(n) && n >= 0) balance = Math.floor(n);
+        }
+      } catch (e) {}
+
+      try {
+        const savedBet = Number(localStorage.getItem(STORAGE_BET));
+        if (BETS.indexOf(savedBet) !== -1) currentBet = savedBet;
+      } catch (e) {}
+
+      try {
+        const savedBonus = Number(localStorage.getItem(STORAGE_BONUS));
+        if (Number.isFinite(savedBonus) && savedBonus > 0) lastBonusTime = savedBonus;
+      } catch (e) {}
+
+      try {
+        const rawHist = localStorage.getItem(STORAGE_HISTORY);
+        if (rawHist) {
+          const parsed = JSON.parse(rawHist);
+          if (Array.isArray(parsed)) {
+            history = parsed.slice(0, HISTORY_MAX).filter(function (x) {
+              return x && typeof x.label === "string";
+            });
+          }
+        }
+      } catch (e) {
+        history = [];
+      }
+
+      function saveBalance() {
+        try { localStorage.setItem(STORAGE_BALANCE, String(balance)); } catch (e) {}
+      }
+
+      function saveBet() {
+        try { localStorage.setItem(STORAGE_BET, String(currentBet)); } catch (e) {}
+      }
+
+      function saveBonusTime() {
+        try { localStorage.setItem(STORAGE_BONUS, String(lastBonusTime)); } catch (e) {}
+      }
+
+      function saveHistory() {
+        try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history)); } catch (e) {}
+      }
+
+      function getPlayerName() {
+        try {
+          if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const u = tg.initDataUnsafe.user;
+            const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim();
+            if (name) return name;
+            if (u.username) return "@" + u.username;
+          }
+        } catch (e) {}
+        return "Игрок";
+      }
+
+      const playerName = getPlayerName();
+      const playerNameEl = document.getElementById("playerName");
+      const avatarEl = document.getElementById("avatar");
+      playerNameEl.textContent = playerName;
+      avatarEl.textContent = (playerName.trim()[0] || "И").toUpperCase();
+
+      const balanceEl = document.getElementById("balance");
+      const spinBtn = document.getElementById("spinBtn");
+      const spinBtnText = document.getElementById("spinBtnText");
+      const hintEl = document.getElementById("hint");
+      const toastEl = document.getElementById("toast");
+      const bonusBtn = document.getElementById("bonusBtn");
+      const bonusText = document.getElementById("bonusText");
+      const betsEl = document.getElementById("bets");
+      const historyDotsEl = document.getElementById("historyDots");
+
+      function renderBalance() {
+        balanceEl.textContent = String(balance);
+      }
+
+      renderBalance();
+
+      // ---------- Сектора колеса ----------
+      const SECTORS = [
+        { label: "x2",   multiplier: 2,   color: "#00f0ff", text: "#04101e" },
+        { label: "0",    multiplier: 0,   color: "#3a0d2a", text: "#ff8fb8" },
+        { label: "x1.5", multiplier: 1.5, color: "#ff2bd6", text: "#fff0fb" },
+        { label: "x0.5", multiplier: 0.5, color: "#1b2a5a", text: "#b9d7ff" },
+        { label: "x3",   multiplier: 3,   color: "#ffd166", text: "#2a1a00" },
+        { label: "0",    multiplier: 0,   color: "#3a0d2a", text: "#ff8fb8" },
+        { label: "x1.5", multiplier: 1.5, color: "#7c4dff", text: "#f2ecff" },
+        { label: "x2",   multiplier: 2,   color: "#00c2a8", text: "#03201c" },
+        { label: "0",    multiplier: 0,   color: "#3a0d2a", text: "#ff8fb8" },
+        { label: "x1.2", multiplier: 1.2, color: "#ff7a18", text: "#2a1300" },
+        { label: "x0.5", multiplier: 0.5, color: "#1b2a5a", text: "#b9d7ff" },
+        { label: "x2.5", multiplier: 2.5, color: "#39ff14", text: "#052000" }
+      ];
+
+      const N = SECTORS.length;
+      const SECTOR_ANGLE = (Math.PI * 2) / N;
+
+      const canvas = document.getElementById("wheel");
+      const ctx = canvas.getContext("2d");
+      const SIZE = canvas.width;
+      const CX = SIZE / 2;
+      const CY = SIZE / 2;
+      const R = SIZE * 0.47;
+
+      let rotation = 0;
+      let spinning = false;
+      let spinStartRotation = 0;
+      let spinTargetRotation = 0;
+      let spinDuration = 0;
+      let spinStartTime = 0;
+      let spinSectorIndex = 0;
+      let lastTickSector = -1;
+
+      function drawWheel(rot) {
+        ctx.clearRect(0, 0, SIZE, SIZE);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(CX, CY, R + 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#060a16";
+        ctx.fill();
+        ctx.restore();
+
+        for (let i = 0; i < N; i++) {
+          const start = rot + i * SECTOR_ANGLE;
+          const end = start + SECTOR_ANGLE;
+          const mid = start + SECTOR_ANGLE / 2;
+          const s = SECTORS[i];
+
+          ctx.beginPath();
+          ctx.moveTo(CX, CY);
+          ctx.arc(CX, CY, R, start, end);
+          ctx.closePath();
+
+          const grad = ctx.createRadialGradient(CX, CY, R * 0.12, CX, CY, R);
+          grad.addColorStop(0, lighten(s.color, 28));
+          grad.addColorStop(0.55, s.color);
+          grad.addColorStop(1, darken(s.color, 28));
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(CX, CY);
+          ctx.arc(CX, CY, R, start, end);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(CX, CY);
+          ctx.rotate(mid);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = s.text;
+          ctx.font = "900 " + Math.floor(SIZE * 0.038) + "px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowBlur = 6;
+          ctx.fillText(s.label, R * 0.68, 0);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(CX, CY, R, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.75)";
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "rgba(0, 240, 255, 0.85)";
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i < N; i++) {
+          const a = rot + i * SECTOR_ANGLE;
+          const x = CX + Math.cos(a) * (R - 14);
+          const y = CY + Math.sin(a) * (R - 14);
+          ctx.beginPath();
+          ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.shadowColor = "rgba(0,240,255,0.9)";
+          ctx.shadowBlur = 10;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function lighten(hex, amt) {
+        const c = hex.replace("#", "");
+        const num = parseInt(c.length === 3 ? c.split("").map(function (x) { return x + x; }).join("") : c, 16);
+        let r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+        r = Math.min(255, r + amt);
+        g = Math.min(255, g + amt);
+        b = Math.min(255, b + amt);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function darken(hex, amt) {
+        const c = hex.replace("#", "");
+        const num = parseInt(c.length === 3 ? c.split("").map(function (x) { return x + x; }).join("") : c, 16);
+        let r = (num >> 16) & 255, g = (num >> 8) & 255, b = num & 255;
+        r = Math.max(0, r - amt);
+        g = Math.max(0, g - amt);
+        b = Math.max(0, b - amt);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function getSectorIndexAtPointer(rot) {
+        const pointerAngle = -Math.PI / 2;
+        let a = pointerAngle - rot;
+        a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        return Math.floor(a / SECTOR_ANGLE) % N;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      // ---------- История ----------
+      function renderHistory(popIndex) {
+        historyDotsEl.innerHTML = "";
+        for (let i = 0; i < HISTORY_MAX; i++) {
+          const dot = document.createElement("div");
+          const item = history[i];
+          if (item) {
+            dot.className = "history-dot" + (i === popIndex ? " pop" : "");
+            dot.style.background = item.color;
+            dot.style.color = item.text || "#04101e";
+            dot.textContent = item.label;
+          } else {
+            dot.className = "history-dot empty";
+            dot.textContent = "—";
+          }
+          historyDotsEl.appendChild(dot);
+        }
+      }
+
+      function pushHistory(sector) {
+        history.unshift({
+          label: sector.label,
+          color: sector.color,
+          text: sector.text
+        });
+        if (history.length > HISTORY_MAX) history.length = HISTORY_MAX;
+        saveHistory();
+        renderHistory(0);
+      }
+
+      // ---------- Ставки ----------
+      function renderBets() {
+        const btns = betsEl.querySelectorAll(".bet-btn");
+        btns.forEach(function (b) {
+          const val = Number(b.getAttribute("data-bet"));
+          if (val === currentBet) b.classList.add("active");
+          else b.classList.remove("active");
+          if (spinning) b.disabled = true;
+          else b.disabled = false;
+        });
+      }
+
+      betsEl.addEventListener("click", function (ev) {
+        const btn = ev.target.closest ? ev.target.closest(".bet-btn") : null;
+        if (!btn) return;
+        if (spinning) return;
+        const val = Number(btn.getAttribute("data-bet"));
+        if (BETS.indexOf(val) === -1) return;
+        currentBet = val;
+        saveBet();
+        renderBets();
+        updateButtonState();
+        hapticLight();
+      });
+
+      // ---------- Ежедневный бонус ----------
+      function getBonusRemaining() {
+        if (!lastBonusTime) return 0;
+        const elapsed = Date.now() - lastBonusTime;
+        const rem = BONUS_COOLDOWN - elapsed;
+        return rem > 0 ? rem : 0;
+      }
+
+      function formatRemaining(ms) {
+        const totalSec = Math.ceil(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        function pad(x) { return x < 10 ? "0" + x : String(x); }
+        return pad(h) + ":" + pad(m) + ":" + pad(s);
+      }
+
+      let bonusTimer = null;
+      function updateBonusUI() {
+        const rem = getBonusRemaining();
+        if (rem <= 0) {
+          bonusBtn.disabled = false;
+          bonusText.textContent = "Ежедневный бонус (+" + BONUS_AMOUNT + " монет)";
+        } else {
+          bonusBtn.disabled = true;
+          bonusText.textContent = "Бонус через " + formatRemaining(rem);
+        }
+      }
+
+      function startBonusTicker() {
+        if (bonusTimer) clearInterval(bonusTimer);
+        bonusTimer = setInterval(function () {
+          updateBonusUI();
+        }, 1000);
+      }
+
+      bonusBtn.addEventListener("click", function () {
+        unlockAudio();
+        const rem = getBonusRemaining();
+        if (rem > 0) {
+          showToast("Бонус будет доступен через " + formatRemaining(rem), "lose");
+          return;
+        }
+        lastBonusTime = Date.now();
+        saveBonusTime();
+        balance += BONUS_AMOUNT;
+        saveBalance();
+        renderBalance();
+        updateBonusUI();
+        updateButtonState();
+        showToast("Ежедневный бонус получен: +" + BONUS_AMOUNT + " монет!", "win");
+        playWinSound();
+        hapticMedium();
+      });
+
+      // ---------- Вращение ----------
+      function startSpin() {
+        if (spinning) return;
+
+        unlockAudio();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+
+        if (balance < currentBet) {
+          showToast("Недостаточно монет для ставки " + currentBet, "lose");
+          return;
+        }
+
+        spinning = true;
+        spinBtn.disabled = true;
+        canvas.classList.add("spinning");
+        lastTickSector = -1;
+        renderBets();
+
+        balance -= currentBet;
+        renderBalance();
+        saveBalance();
+
+        const targetIndex = Math.floor(Math.random() * N);
+        spinSectorIndex = targetIndex;
+
+        const desiredCenter = -Math.PI / 2;
+        const sectorCenterOffset = targetIndex * SECTOR_ANGLE + SECTOR_ANGLE / 2;
+
+        const fullTurns = 6 + Math.floor(Math.random() * 4);
+        let base = rotation + fullTurns * Math.PI * 2;
+
+        let delta = desiredCenter - (base + sectorCenterOffset);
+        delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const jitter = (Math.random() - 0.5) * SECTOR_ANGLE * 0.55;
+        const target = base + delta + jitter;
+
+        spinStartRotation = rotation;
+        spinTargetRotation = target;
+        spinDuration = 4200 + Math.random() * 900;
+        spinStartTime = performance.now();
+
+        requestAnimationFrame(animateSpin);
+      }
+
+      function animateSpin(now) {
+        if (!spinning) return;
+        const elapsed = now - spinStartTime;
+        const t = Math.min(1, elapsed / spinDuration);
+        const eased = easeOutCubic(t);
+        rotation = spinStartRotation + (spinTargetRotation - spinStartRotation) * eased;
+
+        drawWheel(rotation);
+
+        const currentSector = getSectorIndexAtPointer(rotation);
+        if (currentSector !== lastTickSector) {
+          lastTickSector = currentSector;
+          const speedFactor = 1 - eased * 0.65;
+          playClickTick(speedFactor);
+          hapticLight();
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          rotation = spinTargetRotation % (Math.PI * 2);
+          drawWheel(rotation);
+          finishSpin();
+        }
+      }
+
+      function finishSpin() {
+        spinning = false;
+        canvas.classList.remove("spinning");
+
+        const idx = getSectorIndexAtPointer(rotation);
+        const sector = SECTORS[idx];
+        const winAmount = Math.round(currentBet * sector.multiplier);
+
+        pushHistory(sector);
+
+        if (winAmount > 0) {
+          balance += winAmount;
+          saveBalance();
+          renderBalance();
+          const profit = winAmount - currentBet;
+          if (profit > 0) {
+            showToast("Победа! Сектор " + sector.label + " → +" + winAmount + " монет", "win");
+            playWinSound();
+            hapticMedium();
+          } else if (profit === 0) {
+            showToast("Сектор " + sector.label + " → возврат ставки", "win");
+            playWinSound();
+          } else {
+            showToast("Сектор " + sector.label + " → " + winAmount + " монет", "lose");
+            playLoseSound();
+          }
+        } else {
+          saveBalance();
+          renderBalance();
+          showToast("Увы, сектор 0. Ставка потеряна.", "lose");
+          playLoseSound();
+        }
+
+        renderBets();
+        updateButtonState();
+      }
+
+      // ---------- UI ----------
+      let toastTimer = null;
+      function showToast(text, type) {
+        toastEl.textContent = text;
+        toastEl.classList.remove("win", "lose");
+        if (type === "win") toastEl.classList.add("win");
+        if (type === "lose") toastEl.classList.add("lose");
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 1900);
+      }
+
+      function updateButtonState() {
+        if (spinning) {
+          spinBtn.disabled = true;
+          spinBtnText.textContent = "ВРАЩЕНИЕ...";
+          return;
+        }
+        if (balance < currentBet) {
+          spinBtn.disabled = true;
+          spinBtnText.textContent = "НЕДОСТАТОЧНО МОНЕТ";
+          hintEl.textContent = "Нужно минимум " + currentBet + " монет. Возьмите бонус или выберите меньшую ставку.";
+        } else {
+          spinBtn.disabled = false;
+          spinBtnText.textContent = "КРУТИТЬ · " + currentBet;
+          hintEl.textContent = "Ставка " + currentBet + " монет. Выигрыш зависит от сектора.";
+        }
+      }
+
+      spinBtn.addEventListener("click", function () {
+        unlockAudio();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        if (spinning) return;
+        startSpin();
+        updateButtonState();
+      });
+
+      // ---------- Старт ----------
+      drawWheel(rotation);
+      renderBets();
+      renderHistory(-1);
+      updateBonusUI();
+      updateButtonState();
+      startBonusTicker();
+
+      setTimeout(function () {
+        try {
+          if (tg) {
+            tg.expand();
+            const name = getPlayerName();
+            playerNameEl.textContent = name;
+            avatarEl.textContent = (name.trim()[0] || "И").toUpperCase();
+          }
+        } catch (e) {}
+      }, 200);
+
+    })();
+  </script>
+</body>
+</html>
